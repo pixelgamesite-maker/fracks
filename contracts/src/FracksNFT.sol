@@ -8,7 +8,7 @@ import {Strings} from "lib/openzeppelin-contracts/contracts/utils/Strings.sol";
 
 /**
  * @title FracksNFT
- * @notice 888-supply NFT collection linked to $FRACKS tokens
+ * @notice NFT collection linked to $FRACKS tokens (unlimited on testnet, 888 on mainnet)
  * @dev Each NFT has three lifecycle states:
  *      - UNACTIVATED: Freshly minted, holder has 1,000 $FRACKS tokens
  *      - ACTIVATED: Holder burned 1,000 tokens via the Forge, earning points
@@ -34,8 +34,8 @@ contract FracksNFT is ERC721, ERC721Enumerable, Ownable {
         uint256 mintedAt;
     }
 
-    uint256 public constant MAX_SUPPLY = 888;
-    uint256 public constant MAX_PER_WALLET = 5;
+    uint256 public constant MAX_SUPPLY = type(uint256).max; // Unlimited for testnet (888 on mainnet)
+    uint256 public constant MAX_PER_WALLET = type(uint256).max; // Unlimited for testnet (5 on mainnet)
     uint256 public constant TOKENS_PER_NFT = 1_000 * 1e18;
 
     address public tokenContract;

@@ -12,10 +12,9 @@ export default function MintPage() {
   const [isMinting, setIsMinting] = useState(false);
   const [showChest, setShowChest] = useState(false);
 
-  const maxMint = 5;
+  const maxMint = 50; // Unlimited per wallet on testnet, UI cap at 50
   const price = 0; // Free mint for testnet
-  const minted = 0;
-  const totalSupply = 888;
+  const minted = 0; // Will be read from contract
 
   const handleMint = async () => {
     if (!isConnected) {
@@ -52,18 +51,18 @@ export default function MintPage() {
           </p>
         </div>
 
-        {/* Mint Progress */}
+        {/* Mint Stats */}
         <div className="mc-panel mb-8">
           <div className="flex justify-between text-[9px] mb-3">
-            <span className="text-mc-stone-light">MINTED</span>
+            <span className="text-mc-stone-light">TOTAL MINTED</span>
             <span className="text-mc-gold">
-              {minted} / {totalSupply}
+              {minted} (UNLIMITED TESTNET)
             </span>
           </div>
           <div className="mc-progress-bar">
             <div
               className="mc-progress-fill"
-              style={{ width: `${(minted / totalSupply) * 100}%` }}
+              style={{ width: "100%" }}
             />
           </div>
         </div>
@@ -204,16 +203,16 @@ export default function MintPage() {
         {/* Info Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
           <div className="mc-panel text-center">
-            <p className="text-lg text-mc-gold mb-1">888</p>
-            <p className="text-[8px] text-mc-stone-light">MAX SUPPLY</p>
+            <p className="text-lg text-mc-gold mb-1">∞</p>
+            <p className="text-[8px] text-mc-stone-light">TESTNET SUPPLY</p>
           </div>
           <div className="mc-panel text-center">
             <p className="text-lg text-mc-green-light mb-1">1,000</p>
             <p className="text-[8px] text-mc-stone-light">TOKENS PER MINT</p>
           </div>
           <div className="mc-panel text-center">
-            <p className="text-lg text-mc-cyan mb-1">5</p>
-            <p className="text-[8px] text-mc-stone-light">MAX PER WALLET</p>
+            <p className="text-lg text-mc-cyan mb-1">∞</p>
+            <p className="text-[8px] text-mc-stone-light">NO WALLET LIMIT</p>
           </div>
         </div>
       </div>

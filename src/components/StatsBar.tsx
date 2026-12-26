@@ -18,8 +18,8 @@ function StatItem({ label, value, color = "text-mc-gold" }: StatItemProps) {
 export default function StatsBar() {
   return (
     <div className="mc-panel flex flex-wrap justify-around gap-6 py-6">
-      <StatItem label="Total Supply" value="888" />
-      <StatItem label="Minted" value="0 / 888" color="text-mc-green-light" />
+      <StatItem label="Total Supply" value="∞ (TESTNET)" />
+      <StatItem label="Minted" value="0" color="text-mc-green-light" />
       <StatItem label="Activated" value="0" color="text-mc-cyan" />
       <StatItem label="Tokens Burned" value="0" color="text-mc-red" />
     </div>

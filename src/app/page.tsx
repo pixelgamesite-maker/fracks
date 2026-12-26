@@ -58,7 +58,7 @@ export default function Home() {
             FRACKS
           </h1>
           <p className="text-sm sm:text-base text-mc-white mb-4">
-            888 NFTS. 1M TOKENS.
+            UNLIMITED TESTNET MINT. EARN $FRACKS.
           </p>
           <p className="text-[10px] sm:text-xs text-mc-stone-light mb-10 max-w-lg mx-auto">
             MINT YOUR NFT. BURN TOKENS TO ACTIVATE.
@@ -162,12 +162,12 @@ export default function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="mc-panel text-center">
-              <p className="text-2xl text-mc-gold mb-3">888</p>
-              <p className="text-[9px] text-mc-stone-light">NFT SUPPLY</p>
+              <p className="text-2xl text-mc-gold mb-3">∞</p>
+              <p className="text-[9px] text-mc-stone-light">TESTNET NFT SUPPLY</p>
             </div>
             <div className="mc-panel text-center">
-              <p className="text-2xl text-mc-green-light mb-3">1M</p>
-              <p className="text-[9px] text-mc-stone-light">TOKEN SUPPLY</p>
+              <p className="text-2xl text-mc-green-light mb-3">∞</p>
+              <p className="text-[9px] text-mc-stone-light">TESTNET TOKEN SUPPLY</p>
             </div>
             <div className="mc-panel text-center">
               <p className="text-2xl text-mc-cyan mb-3">1,000</p>
@@ -183,10 +183,10 @@ export default function Home() {
               <div>
                 <div className="flex justify-between text-[8px] mb-2">
                   <span className="text-mc-green-light">MINTER ALLOCATION</span>
-                  <span className="text-mc-white">888,000 (88.8%)</span>
+                  <span className="text-mc-white">UNLIMITED (TESTNET)</span>
                 </div>
                 <div className="mc-progress-bar">
-                  <div className="mc-progress-fill" style={{ width: "88.8%" }} />
+                  <div className="mc-progress-fill" style={{ width: "100%" }} />
                 </div>
               </div>
               <div>

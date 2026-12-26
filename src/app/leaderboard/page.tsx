@@ -189,8 +189,8 @@ export default function LeaderboardPage() {
             <p className="text-[7px] text-mc-stone-light mt-1">TOTAL POINTS</p>
           </div>
           <div className="mc-panel text-center p-3">
-            <p className="text-sm text-mc-purple">732</p>
-            <p className="text-[7px] text-mc-stone-light mt-1">REMAINING</p>
+            <p className="text-sm text-mc-purple">∞</p>
+            <p className="text-[7px] text-mc-stone-light mt-1">TESTNET SUPPLY</p>
           </div>
         </div>
 

@@ -8,17 +8,14 @@ import {Ownable} from "lib/openzeppelin-contracts/contracts/access/Ownable.sol";
 /**
  * @title FracksToken ($FRACKS)
  * @notice ERC-20 token for the Fracks NFT ecosystem
- * @dev 1,000,000 total supply. 888,000 distributed via NFT mints (1,000 per NFT).
- *      112,000 split between LP and treasury.
+ * @dev Testnet: unlimited supply for WL campaign. Mainnet: 1M total, 888k minter, 112k LP+treasury.
  *
  *      Key mechanic: If an unactivated NFT holder's token balance drops below 1,000,
  *      the linked NFT contract can burn their NFT. The Forge contract burns tokens
  *      to activate NFTs.
  */
 contract FracksToken is ERC20, ERC20Burnable, Ownable {
-    uint256 public constant MAX_SUPPLY = 1_000_000 * 1e18;
     uint256 public constant TOKENS_PER_NFT = 1_000 * 1e18;
-    uint256 public constant MINTER_ALLOCATION = 888_000 * 1e18;
     uint256 public constant LP_ALLOCATION = 56_000 * 1e18;
     uint256 public constant TREASURY_ALLOCATION = 56_000 * 1e18;
 
@@ -41,7 +38,6 @@ contract FracksToken is ERC20, ERC20Burnable, Ownable {
     error AlreadyInitialized();
     error NotNFTContract();
     error NotForgeContract();
-    error MinterAllocationExceeded();
     error ZeroAddress();
 
     constructor() ERC20("Fracks", "FRACKS") Ownable(msg.sender) {}
@@ -95,7 +91,6 @@ contract FracksToken is ERC20, ERC20Burnable, Ownable {
      */
     function mintForNFT(address to, uint256 amount) external {
         if (msg.sender != nftContract) revert NotNFTContract();
-        if (mintedAllocation + amount > MINTER_ALLOCATION) revert MinterAllocationExceeded();
 
         mintedAllocation += amount;
         _mint(to, amount);
