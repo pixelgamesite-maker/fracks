@@ -74,7 +74,7 @@ export default function TestnetPage() {
             {showMintSuccess ? (
               <div className="text-center py-6">
                 <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
-                  <span className="text-4xl">✓</span>
+                  <span className="text-4xl font-bold text-purple-400">✓</span>
                 </div>
                 <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
                   Minted Successfully!
@@ -175,7 +175,7 @@ export default function TestnetPage() {
               <p className="text-xs text-text-muted mb-3">Your NFTs</p>
               {userNFTs.length === 0 ? (
                 <div className="card text-center py-10">
-                  <div className="text-2xl mb-3">◇</div>
+                  <div className="text-2xl mb-3 text-text-muted">--</div>
                   <p className="text-sm text-text-muted">
                     No NFTs yet. Mint above to get started.
                   </p>
@@ -203,8 +203,8 @@ export default function TestnetPage() {
                             ? "bg-accent-cyan/10 border border-accent-cyan/20"
                             : "bg-bg-secondary border border-border-card"
                         }`}>
-                          <span className="text-lg">
-                            {nft.status === "activated" ? "⚡" : "◇"}
+                          <span className="text-sm font-bold">
+                            {nft.status === "activated" ? "ON" : "OFF"}
                           </span>
                         </div>
                         <div className="flex-1 min-w-0">
@@ -239,7 +239,7 @@ export default function TestnetPage() {
                 {!selectedNFT ? (
                   <div className="text-center py-14">
                     <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-sunset-pink/10 border border-sunset-pink/20 flex items-center justify-center">
-                      <span className="text-2xl">🔥</span>
+                      <span className="text-sm font-heading font-bold text-sunset-pink">BURN</span>
                     </div>
                     <p className="text-sm text-text-muted">
                       Select an inactive NFT to activate it
@@ -248,7 +248,7 @@ export default function TestnetPage() {
                 ) : burnComplete ? (
                   <div className="text-center py-10">
                     <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center">
-                      <span className="text-3xl">⚡</span>
+                      <span className="text-sm font-heading font-bold text-accent-cyan">ACTIVE</span>
                     </div>
                     <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
                       Activated!
@@ -265,7 +265,7 @@ export default function TestnetPage() {
                           ? "bg-sunset-pink/20 border border-sunset-pink/40 scale-110"
                           : "bg-bg-secondary border border-border-card"
                       }`}>
-                        <span className="text-3xl">{isBurning ? "🔥" : "⚒️"}</span>
+                        <span className="text-sm font-heading font-bold">{isBurning ? <span className="text-sunset-pink">BURN</span> : <span className="text-text-muted">FORGE</span>}</span>
                       </div>
                     </div>
 
@@ -282,7 +282,7 @@ export default function TestnetPage() {
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-text-muted">Result</span>
-                          <span className="text-accent-cyan font-medium">NFT Activated ⚡</span>
+                          <span className="text-accent-cyan font-medium">NFT Activated</span>
                         </div>
                       </div>
 
@@ -309,7 +309,7 @@ export default function TestnetPage() {
               {/* Warning */}
               <div className="card mt-4 border-l-2 border-accent-gold">
                 <div className="flex gap-3">
-                  <span className="text-accent-gold shrink-0">⚠</span>
+                  <span className="text-accent-gold shrink-0 text-xs font-bold">NOTE</span>
                   <p className="text-xs text-text-secondary leading-relaxed">
                     Burning tokens is permanent and cannot be undone. Once activated, your NFT will begin earning points immediately.
                   </p>
@@ -322,7 +322,7 @@ export default function TestnetPage() {
         {/* Testnet Note */}
         <div className="card mt-8 border-l-2 border-purple-400">
           <div className="flex gap-3">
-            <span className="text-purple-400 shrink-0">💡</span>
+            <span className="text-purple-400 shrink-0 text-xs font-bold">INFO</span>
             <p className="text-sm text-text-secondary leading-relaxed">
               This is a testnet deployment. No real funds are required. Points earned on testnet will count towards your mainnet whitelist allocation.
             </p>
