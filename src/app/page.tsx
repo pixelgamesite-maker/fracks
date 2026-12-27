@@ -48,18 +48,10 @@ export default function Home() {
           >
             Mint. Burn. Activate. Earn.
           </p>
-          <p
-            className="text-sm sm:text-base text-text-secondary mb-10 max-w-lg mx-auto leading-relaxed animate-fade-in-up"
-            style={{ animationDelay: "0.3s" }}
-          >
-            Mint your NFT and receive 1,000 $FRACKS tokens.
-            Burn tokens to activate. Earn reward points on Ink Chain.
-          </p>
-
           {/* CTA */}
           <div
-            className="flex flex-col sm:flex-row gap-4 justify-center items-center animate-fade-in-up"
-            style={{ animationDelay: "0.4s" }}
+            className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-10 animate-fade-in-up"
+            style={{ animationDelay: "0.3s" }}
           >
             <Link href="/mint">
               <button className="btn btn-primary text-base px-8 py-3.5">

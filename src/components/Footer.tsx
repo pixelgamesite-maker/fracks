@@ -21,32 +21,14 @@ export default function Footer() {
             </span>
           </div>
 
-          <div className="flex items-center gap-6">
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-text-muted hover:text-lavender transition-colors"
-            >
-              Twitter
-            </a>
-            <a
-              href="https://discord.gg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-text-muted hover:text-lavender transition-colors"
-            >
-              Discord
-            </a>
-            <a
-              href="https://docs.inkonchain.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-text-muted hover:text-lavender transition-colors"
-            >
-              Ink Chain
-            </a>
-          </div>
+          <a
+            href="https://x.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-text-muted hover:text-lavender transition-colors"
+          >
+            X
+          </a>
         </div>
       </div>
     </footer>
