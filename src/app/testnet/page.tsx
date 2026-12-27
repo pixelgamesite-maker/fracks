@@ -1,149 +1,328 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import { useAccount, useConnect } from "wagmi";
+import { injected } from "wagmi/connectors";
+
+interface NFTItem {
+  id: number;
+  status: "unactivated" | "activated";
+  points: number;
+  tokenBalance: number;
+}
 
 export default function TestnetPage() {
+  const { isConnected } = useAccount();
+  const { connect } = useConnect();
+
+  // Mint state
+  const [quantity, setQuantity] = useState(1);
+  const [isMinting, setIsMinting] = useState(false);
+  const [showMintSuccess, setShowMintSuccess] = useState(false);
+
+  // Forge state
+  const [selectedNFT, setSelectedNFT] = useState<NFTItem | null>(null);
+  const [isBurning, setIsBurning] = useState(false);
+  const [burnComplete, setBurnComplete] = useState(false);
+
+  const maxMint = 50;
+
+  const handleMint = async () => {
+    if (!isConnected) {
+      connect({ connector: injected() });
+      return;
+    }
+    setIsMinting(true);
+    setTimeout(() => {
+      setShowMintSuccess(true);
+      setIsMinting(false);
+    }, 2000);
+  };
+
+  const handleBurn = async () => {
+    if (!selectedNFT) return;
+    setIsBurning(true);
+    setTimeout(() => {
+      setIsBurning(false);
+      setBurnComplete(true);
+    }, 3000);
+  };
+
+  // TODO: replace with real data from contract
+  const userNFTs: NFTItem[] = [];
+
   return (
     <div className="min-h-screen pt-24 pb-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="text-center mb-10">
           <h1 className="font-heading text-3xl sm:text-4xl font-bold text-text-primary mb-2">
-            Ink Sepolia Testnet
+            Testnet
           </h1>
           <p className="text-sm text-text-secondary">
-            Get set up on the testnet to start minting
+            Mint, activate, and earn on Ink Sepolia
           </p>
         </div>
 
-        {/* Steps */}
-        <div className="space-y-5">
-          {/* Step 1 */}
-          <div className="card border-l-2 border-purple-400">
-            <div className="flex items-start gap-4">
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-heading font-bold text-sm text-purple-400 bg-purple-400/10">
-                1
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-text-primary mb-1.5">
-                  Add Ink Sepolia to your wallet
+        {/* ───── MINT SECTION ───── */}
+        <div className="mb-10">
+          <h2 className="font-heading text-sm font-bold text-text-muted uppercase tracking-wider mb-4">
+            Mint
+          </h2>
+
+          <div className="card glow-purple">
+            {showMintSuccess ? (
+              <div className="text-center py-6">
+                <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
+                  <span className="text-4xl">✓</span>
+                </div>
+                <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
+                  Minted Successfully!
                 </h3>
-                <p className="text-sm text-text-secondary leading-relaxed mb-3">
-                  Open MetaMask and add a custom network with these details:
+                <p className="text-sm text-accent-green mb-6">
+                  +{(quantity * 1000).toLocaleString()} $FRACKS received
                 </p>
-                <div className="bg-bg-primary/50 rounded-lg p-4 space-y-2 text-sm font-mono">
-                  <div className="flex justify-between">
-                    <span className="text-text-muted">Network Name</span>
-                    <span className="text-text-primary">Ink Sepolia</span>
+                <button
+                  onClick={() => setShowMintSuccess(false)}
+                  className="w-full btn btn-primary py-3"
+                >
+                  Mint Another
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Quantity Selector */}
+                <div className="flex items-center justify-center gap-5 mb-8 pt-2">
+                  <button
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    className="w-11 h-11 rounded-xl bg-bg-secondary border border-border-card flex items-center justify-center text-lg text-text-secondary hover:text-text-primary hover:border-purple-500/40 transition-all"
+                    disabled={isMinting}
+                  >
+                    −
+                  </button>
+                  <div className="w-20 h-20 rounded-2xl bg-bg-secondary border border-border-card flex items-center justify-center">
+                    <span className="text-3xl font-heading font-bold text-text-primary">{quantity}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-text-muted">RPC URL</span>
-                    <span className="text-accent-cyan text-xs break-all">rpc-gel-sepolia.inkonchain.com</span>
+                  <button
+                    onClick={() => setQuantity(Math.min(maxMint, quantity + 1))}
+                    className="w-11 h-11 rounded-xl bg-bg-secondary border border-border-card flex items-center justify-center text-lg text-text-secondary hover:text-text-primary hover:border-purple-500/40 transition-all"
+                    disabled={isMinting}
+                  >
+                    +
+                  </button>
+                </div>
+
+                {/* Info */}
+                <div className="space-y-3 mb-6">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-text-muted">Price</span>
+                    <span className="text-text-primary">Free (Testnet)</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-text-muted">Chain ID</span>
-                    <span className="text-text-primary">763373</span>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-text-muted">Quantity</span>
+                    <span className="text-text-primary">{quantity}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-text-muted">Currency</span>
-                    <span className="text-text-primary">ETH</span>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-text-muted">Tokens received</span>
+                    <span className="text-accent-green font-medium">
+                      {(quantity * 1000).toLocaleString()} $FRACKS
+                    </span>
                   </div>
+                </div>
+
+                {/* Mint Button */}
+                <button
+                  onClick={handleMint}
+                  disabled={isMinting}
+                  className={`w-full btn py-4 text-base ${isMinting ? "btn-secondary" : "btn-primary"}`}
+                >
+                  {!isConnected
+                    ? "Connect Wallet to Mint"
+                    : isMinting
+                    ? "Minting..."
+                    : `Mint ${quantity} NFT${quantity > 1 ? "s" : ""}`}
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Mint stats */}
+          <div className="grid grid-cols-3 gap-3 mt-4">
+            <div className="stat-card">
+              <p className="text-lg font-heading font-bold text-lavender mb-0.5">∞</p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">Supply</p>
+            </div>
+            <div className="stat-card">
+              <p className="text-lg font-heading font-bold text-accent-green mb-0.5">1,000</p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">Per Mint</p>
+            </div>
+            <div className="stat-card">
+              <p className="text-lg font-heading font-bold text-accent-cyan mb-0.5">∞</p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">Per Wallet</p>
+            </div>
+          </div>
+        </div>
+
+        {/* ───── FORGE SECTION ───── */}
+        <div>
+          <h2 className="font-heading text-sm font-bold text-text-muted uppercase tracking-wider mb-4">
+            Forge
+          </h2>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* NFT Inventory */}
+            <div>
+              <p className="text-xs text-text-muted mb-3">Your NFTs</p>
+              {userNFTs.length === 0 ? (
+                <div className="card text-center py-10">
+                  <div className="text-2xl mb-3">◇</div>
+                  <p className="text-sm text-text-muted">
+                    No NFTs yet. Mint above to get started.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {userNFTs.map((nft) => (
+                    <div
+                      key={nft.id}
+                      onClick={() => {
+                        if (nft.status === "unactivated") {
+                          setSelectedNFT(nft);
+                          setBurnComplete(false);
+                        }
+                      }}
+                      className={`card cursor-pointer transition-all ${
+                        selectedNFT?.id === nft.id
+                          ? "border-purple-500/50 bg-purple-500/5"
+                          : ""
+                      } ${nft.status === "activated" ? "opacity-60" : ""}`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                          nft.status === "activated"
+                            ? "bg-accent-cyan/10 border border-accent-cyan/20"
+                            : "bg-bg-secondary border border-border-card"
+                        }`}>
+                          <span className="text-lg">
+                            {nft.status === "activated" ? "⚡" : "◇"}
+                          </span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-sm font-medium text-text-primary">
+                              Fracks #{String(nft.id).padStart(3, "0")}
+                            </span>
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                              nft.status === "activated"
+                                ? "bg-accent-cyan/15 text-accent-cyan"
+                                : "bg-bg-secondary text-text-muted"
+                            }`}>
+                              {nft.status === "activated" ? "Active" : "Inactive"}
+                            </span>
+                          </div>
+                          <div className="flex gap-4 text-xs text-text-muted">
+                            <span>Tokens: <span className={nft.tokenBalance > 0 ? "text-accent-green" : "text-text-muted"}>{nft.tokenBalance.toLocaleString()}</span></span>
+                            <span>Points: <span className="text-lavender">{nft.points}</span></span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Forge Area */}
+            <div>
+              <p className="text-xs text-text-muted mb-3">Activate</p>
+              <div className="card">
+                {!selectedNFT ? (
+                  <div className="text-center py-14">
+                    <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-sunset-pink/10 border border-sunset-pink/20 flex items-center justify-center">
+                      <span className="text-2xl">🔥</span>
+                    </div>
+                    <p className="text-sm text-text-muted">
+                      Select an inactive NFT to activate it
+                    </p>
+                  </div>
+                ) : burnComplete ? (
+                  <div className="text-center py-10">
+                    <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center">
+                      <span className="text-3xl">⚡</span>
+                    </div>
+                    <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
+                      Activated!
+                    </h3>
+                    <p className="text-sm text-text-secondary">
+                      Fracks #{String(selectedNFT.id).padStart(3, "0")} is now earning points
+                    </p>
+                  </div>
+                ) : (
+                  <div className="py-4">
+                    <div className="text-center mb-6">
+                      <div className={`w-20 h-20 mx-auto rounded-2xl flex items-center justify-center transition-all duration-500 ${
+                        isBurning
+                          ? "bg-sunset-pink/20 border border-sunset-pink/40 scale-110"
+                          : "bg-bg-secondary border border-border-card"
+                      }`}>
+                        <span className="text-3xl">{isBurning ? "🔥" : "⚒️"}</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 mb-6">
+                      <div className="text-center">
+                        <span className="text-sm font-medium text-text-primary">
+                          Fracks #{String(selectedNFT.id).padStart(3, "0")}
+                        </span>
+                      </div>
+                      <div className="bg-bg-secondary/50 rounded-xl p-4 space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-text-muted">Tokens to burn</span>
+                          <span className="text-accent-red font-medium">−1,000 $FRACKS</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-text-muted">Result</span>
+                          <span className="text-accent-cyan font-medium">NFT Activated ⚡</span>
+                        </div>
+                      </div>
+
+                      {isBurning ? (
+                        <div className="text-center pt-2">
+                          <p className="text-sm text-sunset-pink animate-pulse mb-3">Forging...</p>
+                          <div className="progress-bar mx-auto max-w-xs">
+                            <div
+                              className="h-full rounded-full transition-all duration-[3000ms]"
+                              style={{ width: "100%", background: "linear-gradient(90deg, #f87171, #ec4899)" }}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <button onClick={handleBurn} className="w-full btn btn-primary py-3.5 mt-2">
+                          Burn & Activate
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Warning */}
+              <div className="card mt-4 border-l-2 border-accent-gold">
+                <div className="flex gap-3">
+                  <span className="text-accent-gold shrink-0">⚠</span>
+                  <p className="text-xs text-text-secondary leading-relaxed">
+                    Burning tokens is permanent and cannot be undone. Once activated, your NFT will begin earning points immediately.
+                  </p>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* Step 2 */}
-          <div className="card border-l-2 border-sunset-pink">
-            <div className="flex items-start gap-4">
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-heading font-bold text-sm text-sunset-pink bg-sunset-pink/10">
-                2
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-text-primary mb-1.5">
-                  Get testnet ETH
-                </h3>
-                <p className="text-sm text-text-secondary leading-relaxed mb-3">
-                  You need Sepolia ETH to pay for gas fees. Use a faucet to get free testnet ETH.
-                </p>
-                <a
-                  href="https://faucet.inkonchain.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary text-sm py-2 px-5 inline-block"
-                >
-                  Ink Faucet
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Step 3 */}
-          <div className="card border-l-2 border-accent-cyan">
-            <div className="flex items-start gap-4">
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-heading font-bold text-sm text-accent-cyan bg-accent-cyan/10">
-                3
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-text-primary mb-1.5">
-                  Connect your wallet
-                </h3>
-                <p className="text-sm text-text-secondary leading-relaxed">
-                  Click the Connect button in the top right corner to connect your wallet. Make sure you&apos;re on the Ink Sepolia network.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Step 4 - Mint */}
-          <div className="card border-l-2 border-accent-gold">
-            <div className="flex items-start gap-4">
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-heading font-bold text-sm text-accent-gold bg-accent-gold/10">
-                4
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-text-primary mb-1.5">
-                  Mint your NFT
-                </h3>
-                <p className="text-sm text-text-secondary leading-relaxed mb-3">
-                  Mint your first Fracks NFT and receive 1,000 $FRACKS tokens automatically.
-                </p>
-                <Link href="/mint">
-                  <button className="btn btn-primary text-sm py-2.5 px-6">
-                    Mint Now
-                  </button>
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Step 5 - Forge */}
-          <div className="card border-l-2 border-accent-green">
-            <div className="flex items-start gap-4">
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-heading font-bold text-sm text-accent-green bg-accent-green/10">
-                5
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-text-primary mb-1.5">
-                  Activate in the Forge
-                </h3>
-                <p className="text-sm text-text-secondary leading-relaxed mb-3">
-                  Burn your 1,000 $FRACKS tokens to permanently activate your NFT. Once activated, your NFT starts earning reward points.
-                </p>
-                <Link href="/activate">
-                  <button className="btn btn-secondary text-sm py-2.5 px-6">
-                    Open Forge
-                  </button>
-                </Link>
-              </div>
-            </div>
-          </div>
         </div>
 
-        {/* Info Card */}
-        <div className="card mt-8 border-l-2 border-accent-gold">
+        {/* Testnet Note */}
+        <div className="card mt-8 border-l-2 border-purple-400">
           <div className="flex gap-3">
-            <span className="text-accent-gold shrink-0">💡</span>
+            <span className="text-purple-400 shrink-0">💡</span>
             <p className="text-sm text-text-secondary leading-relaxed">
               This is a testnet deployment. No real funds are required. Points earned on testnet will count towards your mainnet whitelist allocation.
             </p>
