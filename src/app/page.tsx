@@ -64,6 +64,21 @@ export default function Home() {
               </button>
             </Link>
           </div>
+          <div
+            className="flex flex-col sm:flex-row gap-3 justify-center items-center mt-4 animate-fade-in-up"
+            style={{ animationDelay: "0.4s" }}
+          >
+            <Link href="/testnet">
+              <button className="btn btn-ghost text-sm px-6 py-2.5">
+                Testnet Guide
+              </button>
+            </Link>
+            <Link href="/whitelist">
+              <button className="btn btn-ghost text-sm px-6 py-2.5">
+                WL Application
+              </button>
+            </Link>
+          </div>
         </div>
       </section>
 

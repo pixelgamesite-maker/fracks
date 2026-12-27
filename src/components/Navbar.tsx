@@ -48,6 +48,12 @@ export default function Navbar() {
             <Link href="/leaderboard" className="btn-ghost rounded-lg text-sm">
               Leaderboard
             </Link>
+            <Link href="/testnet" className="btn-ghost rounded-lg text-sm">
+              Testnet
+            </Link>
+            <Link href="/whitelist" className="btn-ghost rounded-lg text-sm">
+              WL
+            </Link>
           </div>
 
           {/* Wallet Button */}
@@ -99,6 +105,12 @@ export default function Navbar() {
               </Link>
               <Link href="/leaderboard" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
                 Leaderboard
+              </Link>
+              <Link href="/testnet" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
+                Testnet
+              </Link>
+              <Link href="/whitelist" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
+                WL Application
               </Link>
             </div>
           </div>
