@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 export default function TestnetPage() {
   return (
     <div className="min-h-screen pt-24 pb-16">
@@ -93,7 +95,7 @@ export default function TestnetPage() {
             </div>
           </div>
 
-          {/* Step 4 */}
+          {/* Step 4 - Mint */}
           <div className="card border-l-2 border-accent-gold">
             <div className="flex items-start gap-4">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-heading font-bold text-sm text-accent-gold bg-accent-gold/10">
@@ -101,11 +103,38 @@ export default function TestnetPage() {
               </div>
               <div>
                 <h3 className="font-heading text-sm font-bold text-text-primary mb-1.5">
-                  Start minting
+                  Mint your NFT
                 </h3>
-                <p className="text-sm text-text-secondary leading-relaxed">
-                  Head to the Mint page and mint your first Fracks NFT. You&apos;ll receive 1,000 $FRACKS tokens with each mint.
+                <p className="text-sm text-text-secondary leading-relaxed mb-3">
+                  Mint your first Fracks NFT and receive 1,000 $FRACKS tokens automatically.
                 </p>
+                <Link href="/mint">
+                  <button className="btn btn-primary text-sm py-2.5 px-6">
+                    Mint Now
+                  </button>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Step 5 - Forge */}
+          <div className="card border-l-2 border-accent-green">
+            <div className="flex items-start gap-4">
+              <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-heading font-bold text-sm text-accent-green bg-accent-green/10">
+                5
+              </div>
+              <div>
+                <h3 className="font-heading text-sm font-bold text-text-primary mb-1.5">
+                  Activate in the Forge
+                </h3>
+                <p className="text-sm text-text-secondary leading-relaxed mb-3">
+                  Burn your 1,000 $FRACKS tokens to permanently activate your NFT. Once activated, your NFT starts earning reward points.
+                </p>
+                <Link href="/activate">
+                  <button className="btn btn-secondary text-sm py-2.5 px-6">
+                    Open Forge
+                  </button>
+                </Link>
               </div>
             </div>
           </div>

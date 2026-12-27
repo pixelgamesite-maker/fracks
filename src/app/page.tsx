@@ -53,29 +53,14 @@ export default function Home() {
             className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-10 animate-fade-in-up"
             style={{ animationDelay: "0.3s" }}
           >
-            <Link href="/mint">
-              <button className="btn btn-primary text-base px-8 py-3.5">
-                Mint Now
-              </button>
-            </Link>
-            <Link href="/leaderboard">
-              <button className="btn btn-secondary text-base px-8 py-3.5">
-                Leaderboard
-              </button>
-            </Link>
-          </div>
-          <div
-            className="flex flex-col sm:flex-row gap-3 justify-center items-center mt-4 animate-fade-in-up"
-            style={{ animationDelay: "0.4s" }}
-          >
             <Link href="/testnet">
-              <button className="btn btn-ghost text-sm px-6 py-2.5">
-                Testnet Guide
+              <button className="btn btn-primary text-base px-8 py-3.5">
+                Testnet
               </button>
             </Link>
             <Link href="/whitelist">
-              <button className="btn btn-ghost text-sm px-6 py-2.5">
-                WL Application
+              <button className="btn btn-secondary text-base px-8 py-3.5">
+                Apply for Waitlist
               </button>
             </Link>
           </div>

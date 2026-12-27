@@ -39,20 +39,11 @@ export default function Navbar() {
             <Link href="/" className="btn-ghost rounded-lg text-sm">
               Home
             </Link>
-            <Link href="/mint" className="btn-ghost rounded-lg text-sm">
-              Mint
-            </Link>
-            <Link href="/activate" className="btn-ghost rounded-lg text-sm">
-              Forge
-            </Link>
-            <Link href="/leaderboard" className="btn-ghost rounded-lg text-sm">
-              Leaderboard
-            </Link>
             <Link href="/testnet" className="btn-ghost rounded-lg text-sm">
               Testnet
             </Link>
-            <Link href="/whitelist" className="btn-ghost rounded-lg text-sm">
-              WL
+            <Link href="/leaderboard" className="btn-ghost rounded-lg text-sm">
+              Leaderboard
             </Link>
           </div>
 
@@ -97,20 +88,11 @@ export default function Navbar() {
               <Link href="/" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
                 Home
               </Link>
-              <Link href="/mint" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
-                Mint
-              </Link>
-              <Link href="/activate" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
-                Forge
-              </Link>
-              <Link href="/leaderboard" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
-                Leaderboard
-              </Link>
               <Link href="/testnet" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
                 Testnet
               </Link>
-              <Link href="/whitelist" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
-                WL Application
+              <Link href="/leaderboard" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
+                Leaderboard
               </Link>
             </div>
           </div>
