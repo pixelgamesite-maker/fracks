@@ -3,18 +3,18 @@
 import { useState } from "react";
 import { useAccount, useConnect } from "wagmi";
 import { injected } from "wagmi/connectors";
-import MinecraftBlock from "@/components/MinecraftBlock";
+import Image from "next/image";
 
 export default function MintPage() {
   const { isConnected } = useAccount();
   const { connect } = useConnect();
   const [quantity, setQuantity] = useState(1);
   const [isMinting, setIsMinting] = useState(false);
-  const [showChest, setShowChest] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
-  const maxMint = 50; // Unlimited per wallet on testnet, UI cap at 50
-  const price = 0; // Free mint for testnet
-  const minted = 0; // Will be read from contract
+  const maxMint = 50;
+  const price = 0;
+  const minted = 0;
 
   const handleMint = async () => {
     if (!isConnected) {
@@ -22,115 +22,84 @@ export default function MintPage() {
       return;
     }
     setIsMinting(true);
-    // Simulate mint animation
     setTimeout(() => {
-      setShowChest(true);
+      setShowSuccess(true);
       setIsMinting(false);
     }, 2000);
   };
 
   return (
-    <div className="min-h-screen relative">
-      {/* Background */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(180deg, #1a0a2e 0%, #0d1117 50%, #2d1b0e 100%)",
-        }}
-      />
-
-      <div className="relative z-10 max-w-4xl mx-auto px-4 py-12 sm:py-20">
+    <div className="min-h-screen pt-24 pb-16">
+      <div className="max-w-lg mx-auto px-4 sm:px-6">
         {/* Header */}
-        <div className="text-center mb-10">
-          <h1 className="text-2xl sm:text-4xl text-mc-gold mb-4">
-            ⛏️ THE MINE
+        <div className="text-center mb-8">
+          <div className="flex justify-center mb-4">
+            <Image src="/images/logo.png" alt="Fracks" width={48} height={48} className="rounded-xl" />
+          </div>
+          <h1 className="font-heading text-3xl sm:text-4xl font-bold text-text-primary mb-2">
+            Mint
           </h1>
-          <p className="text-[10px] text-mc-stone-light">
-            MINT YOUR FRACKS NFT AND RECEIVE 1,000 $FRACKS TOKENS
+          <p className="text-sm text-text-secondary">
+            Mint your Fracks NFT and receive 1,000 $FRACKS tokens
           </p>
         </div>
 
-        {/* Mint Stats */}
-        <div className="mc-panel mb-8">
-          <div className="flex justify-between text-[9px] mb-3">
-            <span className="text-mc-stone-light">TOTAL MINTED</span>
-            <span className="text-mc-gold">
-              {minted} (UNLIMITED TESTNET)
-            </span>
+        {/* Mint stats */}
+        <div className="card mb-6">
+          <div className="flex justify-between text-sm mb-3">
+            <span className="text-text-muted">Total Minted</span>
+            <span className="text-lavender font-medium">{minted}</span>
           </div>
-          <div className="mc-progress-bar">
-            <div
-              className="mc-progress-fill"
-              style={{ width: "100%" }}
-            />
+          <div className="progress-bar">
+            <div className="progress-fill" style={{ width: "2%" }} />
           </div>
+          <p className="text-xs text-text-muted mt-2 text-right">Unlimited testnet supply</p>
         </div>
 
         {/* Mint Card */}
-        <div className="mc-panel max-w-lg mx-auto">
-          {/* Chest / NFT Preview */}
-          <div className="flex justify-center mb-8">
-            {showChest ? (
-              <div className="text-center">
-                <div className="animate-float">
-                  <MinecraftBlock variant="diamond" size={96} glowing>
-                    <span className="text-3xl absolute inset-0 flex items-center justify-center">
-                      💎
-                    </span>
-                  </MinecraftBlock>
-                </div>
-                <p className="text-xs text-mc-gold mt-4">NFT MINTED!</p>
-                <p className="text-[8px] text-mc-green-light mt-2">
-                  +1,000 $FRACKS RECEIVED
-                </p>
+        <div className="card glow-purple">
+          {showSuccess ? (
+            <div className="text-center py-6">
+              <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
+                <span className="text-4xl">✓</span>
               </div>
-            ) : (
-              <div className="relative">
-                {/* Crafting table / chest visual */}
-                <div
-                  className={`transition-transform duration-500 ${
-                    isMinting ? "scale-110" : ""
-                  }`}
+              <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
+                Minted Successfully!
+              </h3>
+              <p className="text-sm text-accent-green mb-6">
+                +{(quantity * 1000).toLocaleString()} $FRACKS received
+              </p>
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={() => setShowSuccess(false)}
+                  className="w-full btn btn-primary py-3"
                 >
-                  <MinecraftBlock
-                    variant={isMinting ? "gold" : "stone"}
-                    size={96}
-                    glowing={isMinting}
-                  >
-                    <span className="text-3xl absolute inset-0 flex items-center justify-center">
-                      {isMinting ? "⚡" : "📦"}
-                    </span>
-                  </MinecraftBlock>
-                </div>
-                {isMinting && (
-                  <p className="text-[8px] text-mc-gold text-center mt-3 animate-pulse">
-                    MINING...
-                  </p>
-                )}
+                  Mint Another
+                </button>
+                <a href="/activate">
+                  <button className="w-full btn btn-secondary py-3">
+                    Go to Forge →
+                  </button>
+                </a>
               </div>
-            )}
-          </div>
-
-          {/* Quantity Selector */}
-          {!showChest && (
+            </div>
+          ) : (
             <>
-              <div className="flex items-center justify-center gap-4 mb-6">
+              {/* Quantity Selector */}
+              <div className="flex items-center justify-center gap-5 mb-8 pt-2">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="mc-btn mc-btn-secondary text-xs w-10 h-10 flex items-center justify-center p-0"
+                  className="w-11 h-11 rounded-xl bg-bg-secondary border border-border-card flex items-center justify-center text-lg text-text-secondary hover:text-text-primary hover:border-purple-500/40 transition-all"
                   disabled={isMinting}
                 >
-                  -
+                  −
                 </button>
-                <div className="mc-slot">
-                  <span className="text-lg text-mc-white">{quantity}</span>
+                <div className="w-20 h-20 rounded-2xl bg-bg-secondary border border-border-card flex items-center justify-center">
+                  <span className="text-3xl font-heading font-bold text-text-primary">{quantity}</span>
                 </div>
                 <button
-                  onClick={() =>
-                    setQuantity(Math.min(maxMint, quantity + 1))
-                  }
-                  className="mc-btn mc-btn-secondary text-xs w-10 h-10 flex items-center justify-center p-0"
+                  onClick={() => setQuantity(Math.min(maxMint, quantity + 1))}
+                  className="w-11 h-11 rounded-xl bg-bg-secondary border border-border-card flex items-center justify-center text-lg text-text-secondary hover:text-text-primary hover:border-purple-500/40 transition-all"
                   disabled={isMinting}
                 >
                   +
@@ -139,29 +108,27 @@ export default function MintPage() {
 
               {/* Info */}
               <div className="space-y-3 mb-6">
-                <div className="flex justify-between text-[8px]">
-                  <span className="text-mc-stone-light">PRICE</span>
-                  <span className="text-mc-white">
-                    {price === 0 ? "FREE (TESTNET)" : `${price} ETH`}
+                <div className="flex justify-between text-sm">
+                  <span className="text-text-muted">Price</span>
+                  <span className="text-text-primary">
+                    {price === 0 ? "Free (Testnet)" : `${price} ETH`}
                   </span>
                 </div>
-                <div className="flex justify-between text-[8px]">
-                  <span className="text-mc-stone-light">QUANTITY</span>
-                  <span className="text-mc-white">{quantity}</span>
+                <div className="flex justify-between text-sm">
+                  <span className="text-text-muted">Quantity</span>
+                  <span className="text-text-primary">{quantity}</span>
                 </div>
-                <div className="flex justify-between text-[8px]">
-                  <span className="text-mc-stone-light">TOKENS RECEIVED</span>
-                  <span className="text-mc-green-light">
+                <div className="flex justify-between text-sm">
+                  <span className="text-text-muted">Tokens received</span>
+                  <span className="text-accent-green font-medium">
                     {(quantity * 1000).toLocaleString()} $FRACKS
                   </span>
                 </div>
-                <div className="border-t border-mc-stone-dark my-2" />
-                <div className="flex justify-between text-[9px]">
-                  <span className="text-mc-gold">TOTAL</span>
-                  <span className="text-mc-gold">
-                    {price === 0
-                      ? "FREE"
-                      : `${(price * quantity).toFixed(4)} ETH`}
+                <div className="border-t border-border-subtle my-1" />
+                <div className="flex justify-between text-sm font-medium">
+                  <span className="text-lavender">Total</span>
+                  <span className="text-lavender">
+                    {price === 0 ? "Free" : `${(price * quantity).toFixed(4)} ETH`}
                   </span>
                 </div>
               </div>
@@ -170,49 +137,33 @@ export default function MintPage() {
               <button
                 onClick={handleMint}
                 disabled={isMinting}
-                className={`w-full mc-btn text-xs py-4 ${
-                  isMinting ? "mc-btn-secondary" : "mc-btn-primary"
+                className={`w-full btn py-4 text-base ${
+                  isMinting ? "btn-secondary" : "btn-primary"
                 }`}
               >
                 {!isConnected
-                  ? "CONNECT WALLET TO MINT"
+                  ? "Connect Wallet to Mint"
                   : isMinting
-                  ? "MINING..."
-                  : `⛏️ MINT ${quantity} NFT${quantity > 1 ? "S" : ""}`}
+                  ? "Minting..."
+                  : `Mint ${quantity} NFT${quantity > 1 ? "s" : ""}`}
               </button>
             </>
-          )}
-
-          {showChest && (
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={() => setShowChest(false)}
-                className="w-full mc-btn mc-btn-primary text-xs py-3"
-              >
-                MINT ANOTHER
-              </button>
-              <a href="/activate">
-                <button className="w-full mc-btn mc-btn-gold text-xs py-3">
-                  🔥 GO TO THE FORGE
-                </button>
-              </a>
-            </div>
           )}
         </div>
 
         {/* Info Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
-          <div className="mc-panel text-center">
-            <p className="text-lg text-mc-gold mb-1">∞</p>
-            <p className="text-[8px] text-mc-stone-light">TESTNET SUPPLY</p>
+        <div className="grid grid-cols-3 gap-3 mt-6">
+          <div className="stat-card">
+            <p className="text-lg font-heading font-bold text-lavender mb-0.5">∞</p>
+            <p className="text-[10px] text-text-muted uppercase tracking-wider">Supply</p>
           </div>
-          <div className="mc-panel text-center">
-            <p className="text-lg text-mc-green-light mb-1">1,000</p>
-            <p className="text-[8px] text-mc-stone-light">TOKENS PER MINT</p>
+          <div className="stat-card">
+            <p className="text-lg font-heading font-bold text-accent-green mb-0.5">1,000</p>
+            <p className="text-[10px] text-text-muted uppercase tracking-wider">Per Mint</p>
           </div>
-          <div className="mc-panel text-center">
-            <p className="text-lg text-mc-cyan mb-1">∞</p>
-            <p className="text-[8px] text-mc-stone-light">NO WALLET LIMIT</p>
+          <div className="stat-card">
+            <p className="text-lg font-heading font-bold text-accent-cyan mb-0.5">∞</p>
+            <p className="text-[10px] text-text-muted uppercase tracking-wider">Per Wallet</p>
           </div>
         </div>
       </div>

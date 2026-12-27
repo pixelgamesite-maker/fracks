@@ -5,9 +5,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "FRACKS | Minecraft NFT Collection on Ink",
+  title: "Fracks | NFT Collection on Ink Chain",
   description:
-    "888 NFTs. 1M Tokens. Burn to Activate. Earn Rewards. Built on Ink Chain.",
+    "Mint your Fracks NFT. Burn tokens to activate. Earn reward points. Built on Ink Chain.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useAccount, useConnect, useDisconnect } from "wagmi";
 import { injected } from "wagmi/connectors";
 import { useState } from "react";
@@ -16,44 +17,36 @@ export default function Navbar() {
     : "";
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 mc-stone-bg border-b-4 border-mc-border">
-      <div className="max-w-7xl mx-auto px-4">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-bg-primary/80 backdrop-blur-xl border-b border-border-subtle">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-mc-gold border-2 border-mc-border flex items-center justify-center">
-              <span className="text-mc-black text-xs font-bold">F</span>
-            </div>
-            <span className="text-mc-gold text-sm tracking-wider hidden sm:block">
-              FRACKS
+          <Link href="/" className="flex items-center gap-3">
+            <Image
+              src="/images/logo.png"
+              alt="Fracks"
+              width={32}
+              height={32}
+              className="rounded-lg"
+            />
+            <span className="font-heading text-lg font-bold text-text-primary tracking-wide">
+              Fracks
             </span>
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6">
-            <Link
-              href="/"
-              className="text-mc-white hover:text-mc-gold transition-colors text-[10px]"
-            >
-              HOME
+          <div className="hidden md:flex items-center gap-1">
+            <Link href="/" className="btn-ghost rounded-lg text-sm">
+              Home
             </Link>
-            <Link
-              href="/mint"
-              className="text-mc-white hover:text-mc-gold transition-colors text-[10px]"
-            >
-              MINT
+            <Link href="/mint" className="btn-ghost rounded-lg text-sm">
+              Mint
             </Link>
-            <Link
-              href="/activate"
-              className="text-mc-white hover:text-mc-gold transition-colors text-[10px]"
-            >
-              THE FORGE
+            <Link href="/activate" className="btn-ghost rounded-lg text-sm">
+              Forge
             </Link>
-            <Link
-              href="/leaderboard"
-              className="text-mc-white hover:text-mc-gold transition-colors text-[10px]"
-            >
-              LEADERBOARD
+            <Link href="/leaderboard" className="btn-ghost rounded-lg text-sm">
+              Leaderboard
             </Link>
           </div>
 
@@ -62,60 +55,50 @@ export default function Navbar() {
             {isConnected ? (
               <button
                 onClick={() => disconnect()}
-                className="mc-btn mc-btn-secondary text-[8px] py-2 px-3"
+                className="btn btn-secondary text-sm py-2 px-4"
               >
                 {truncatedAddress}
               </button>
             ) : (
               <button
                 onClick={() => connect({ connector: injected() })}
-                className="mc-btn mc-btn-primary text-[8px] py-2 px-3"
+                className="btn btn-primary text-sm py-2 px-4"
               >
-                CONNECT
+                Connect
               </button>
             )}
 
             {/* Mobile menu toggle */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden mc-btn mc-btn-secondary text-[8px] py-2 px-2"
+              className="md:hidden p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-card transition-colors"
             >
-              ☰
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                {mobileOpen ? (
+                  <path d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path d="M3 12h18M3 6h18M3 18h18" />
+                )}
+              </svg>
             </button>
           </div>
         </div>
 
         {/* Mobile Nav */}
         {mobileOpen && (
-          <div className="md:hidden mc-panel mb-4">
-            <div className="flex flex-col gap-4">
-              <Link
-                href="/"
-                onClick={() => setMobileOpen(false)}
-                className="text-mc-white hover:text-mc-gold text-[10px]"
-              >
-                HOME
+          <div className="md:hidden py-4 border-t border-border-subtle">
+            <div className="flex flex-col gap-1">
+              <Link href="/" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
+                Home
               </Link>
-              <Link
-                href="/mint"
-                onClick={() => setMobileOpen(false)}
-                className="text-mc-white hover:text-mc-gold text-[10px]"
-              >
-                MINT
+              <Link href="/mint" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
+                Mint
               </Link>
-              <Link
-                href="/activate"
-                onClick={() => setMobileOpen(false)}
-                className="text-mc-white hover:text-mc-gold text-[10px]"
-              >
-                THE FORGE
+              <Link href="/activate" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
+                Forge
               </Link>
-              <Link
-                href="/leaderboard"
-                onClick={() => setMobileOpen(false)}
-                className="text-mc-white hover:text-mc-gold text-[10px]"
-              >
-                LEADERBOARD
+              <Link href="/leaderboard" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
+                Leaderboard
               </Link>
             </div>
           </div>
