@@ -13,14 +13,13 @@ ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 
 RUN npm run build
 
-# Serve with lightweight static server
+# Serve with lightweight Node server
 FROM node:20-alpine AS runner
 WORKDIR /app
 
-RUN npm install -g serve
-
 COPY --from=build /app/dist ./dist
+COPY server.js ./
 
 EXPOSE 3000
 
-CMD ["serve", "-s", "dist", "-l", "3000"]
+CMD ["node", "server.js"]

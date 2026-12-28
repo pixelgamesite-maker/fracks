@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 
 function getSupabase() {
@@ -22,10 +22,23 @@ function isValidUsername(name: string) {
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
+const STORAGE_KEY = "fracks_wl_submitted";
+
 export default function WhitelistPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  // Check localStorage on mount — if already submitted, skip the form
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === "true") {
+        setSubmitted(true);
+      }
+    } catch {
+      // localStorage unavailable — allow form
+    }
+  }, []);
 
   const [currentStep, setCurrentStep] = useState<Step>(1);
 
@@ -98,6 +111,7 @@ export default function WhitelistPage() {
         return;
       }
 
+      try { localStorage.setItem(STORAGE_KEY, "true"); } catch { /* ok */ }
       setSubmitted(true);
     } catch {
       setError("Something went wrong. Please try again.");
