@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import StatsBar from "../components/StatsBar";
+import WhitelistModal from "../components/WhitelistModal";
 
 export default function Home() {
+  const [wlOpen, setWlOpen] = useState(false);
+
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -49,11 +53,9 @@ export default function Home() {
                 Testnet
               </button>
             </Link>
-            <Link to="/whitelist">
-              <button className="btn btn-secondary text-base px-8 py-3.5">
-                Apply for Waitlist
-              </button>
-            </Link>
+            <button onClick={() => setWlOpen(true)} className="btn btn-secondary text-base px-8 py-3.5">
+              Get on the List
+            </button>
           </div>
         </div>
       </section>
@@ -249,6 +251,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <WhitelistModal open={wlOpen} onClose={() => setWlOpen(false)} />
     </div>
   );
 }
