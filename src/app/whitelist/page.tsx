@@ -9,41 +9,43 @@ function getSupabase() {
   return createClient(url, key);
 }
 
+function isValidEVM(address: string) {
+  return /^0x[a-fA-F0-9]{40}$/.test(address);
+}
+
+function isValidXLink(url: string) {
+  return /^https?:\/\/(x\.com|twitter\.com)\/\w+\/status\/\d+/.test(url.trim());
+}
+
 export default function WhitelistPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [wallet, setWallet] = useState("");
 
-  const tasks = [
-    {
-      label: "Follow Fracks on X",
-      link: "https://x.com/FrackStudio",
-      action: "Follow",
-    },
-    {
-      label: "Like the pinned post",
-      link: "https://x.com/FrackStudio",
-      action: "Like",
-    },
-    {
-      label: "Retweet the pinned post",
-      link: "https://x.com/FrackStudio",
-      action: "Retweet",
-    },
-    {
-      label: "Comment on the pinned post",
-      link: "https://x.com/FrackStudio",
-      action: "Comment",
-    },
-  ];
+  const [xUsername, setXUsername] = useState("");
+  const [commentLink, setCommentLink] = useState("");
+  const [wallet, setWallet] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    if (!wallet.startsWith("0x") || wallet.length !== 42) {
-      setError("Please enter a valid EVM address (0x...)");
+    // Validate X username
+    const cleanUsername = xUsername.replace(/^@/, "").trim();
+    if (!cleanUsername || cleanUsername.length < 1) {
+      setError("Please enter your X username.");
+      return;
+    }
+
+    // Validate comment link
+    if (!isValidXLink(commentLink)) {
+      setError("Please enter a valid X post link (https://x.com/username/status/...)");
+      return;
+    }
+
+    // Validate EVM address
+    if (!isValidEVM(wallet)) {
+      setError("Please enter a valid EVM address (0x followed by 40 hex characters).");
       return;
     }
 
@@ -51,13 +53,18 @@ export default function WhitelistPage() {
 
     try {
       const supabase = getSupabase();
-      const { error: dbError } = await supabase
-        .from("fracks")
-        .insert([{ wallet_address: wallet, created_at: new Date().toISOString() }]);
+      const { error: dbError } = await supabase.from("fracks").insert([
+        {
+          x_username: cleanUsername,
+          comment_link: commentLink.trim(),
+          wallet_address: wallet.trim(),
+          created_at: new Date().toISOString(),
+        },
+      ]);
 
       if (dbError) {
         if (dbError.code === "23505") {
-          setError("This wallet address has already been submitted.");
+          setError("This wallet address or X username has already been submitted.");
         } else {
           setError("Something went wrong. Please try again.");
         }
@@ -95,52 +102,123 @@ export default function WhitelistPage() {
               Application Submitted
             </h2>
             <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
-              Your wallet has been recorded. Testnet activity and points will be considered for allocation.
+              Your application has been recorded. Testnet activity and points will be considered for allocation.
             </p>
           </div>
         ) : (
-          <>
-            {/* Tasks */}
-            <div className="card mb-6">
-              <h2 className="font-heading text-sm font-bold text-text-muted uppercase tracking-wider mb-5">
-                Tasks
-              </h2>
-              <div className="space-y-4">
-                {tasks.map((task, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between gap-4 py-3 border-b border-border-subtle/50 last:border-0 last:pb-0 first:pt-0"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-lg bg-purple-500/10 flex items-center justify-center shrink-0">
-                        <span className="text-xs font-heading font-bold text-purple-400">
-                          {i + 1}
-                        </span>
-                      </div>
-                      <span className="text-sm text-text-primary">{task.label}</span>
-                    </div>
-                    <a
-                      href={task.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-ghost text-xs py-1.5 px-4 shrink-0"
-                    >
-                      {task.action}
-                    </a>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Task 1 — Follow */}
+            <div className="card">
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-purple-500/10 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-heading font-bold text-purple-400">1</span>
                   </div>
-                ))}
+                  <span className="text-sm font-medium text-text-primary">Follow Fracks</span>
+                </div>
+                <a
+                  href="https://x.com/FrackStudio"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost text-xs py-1.5 px-4 shrink-0"
+                >
+                  Follow
+                </a>
+              </div>
+              <div>
+                <label className="block text-xs text-text-muted mb-1.5">Your X username</label>
+                <input
+                  type="text"
+                  placeholder="@username"
+                  value={xUsername}
+                  onChange={(e) => setXUsername(e.target.value)}
+                  required
+                  className="w-full bg-bg-primary/50 border border-border-subtle rounded-xl px-4 py-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/30 transition-colors"
+                />
               </div>
             </div>
 
-            {/* Wallet Submit */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="card">
-                <h2 className="font-heading text-sm font-bold text-text-muted uppercase tracking-wider mb-4">
-                  Submit
-                </h2>
-                <label className="block text-sm font-medium text-text-primary mb-2">
-                  EVM Wallet Address
-                </label>
+            {/* Task 2 — Like */}
+            <div className="card">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-purple-500/10 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-heading font-bold text-purple-400">2</span>
+                  </div>
+                  <span className="text-sm font-medium text-text-primary">Like the pinned post</span>
+                </div>
+                <a
+                  href="https://x.com/FrackStudio"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost text-xs py-1.5 px-4 shrink-0"
+                >
+                  Like
+                </a>
+              </div>
+            </div>
+
+            {/* Task 3 — Quote */}
+            <div className="card">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-purple-500/10 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-heading font-bold text-purple-400">3</span>
+                  </div>
+                  <span className="text-sm font-medium text-text-primary">Quote the pinned post adding Fracks</span>
+                </div>
+                <a
+                  href="https://x.com/FrackStudio"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost text-xs py-1.5 px-4 shrink-0"
+                >
+                  Quote
+                </a>
+              </div>
+            </div>
+
+            {/* Task 4 — Tag frens */}
+            <div className="card">
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-purple-500/10 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-heading font-bold text-purple-400">4</span>
+                  </div>
+                  <span className="text-sm font-medium text-text-primary">Tag two frens in the comment</span>
+                </div>
+                <a
+                  href="https://x.com/FrackStudio"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost text-xs py-1.5 px-4 shrink-0"
+                >
+                  Comment
+                </a>
+              </div>
+              <div>
+                <label className="block text-xs text-text-muted mb-1.5">Paste your comment link</label>
+                <input
+                  type="text"
+                  placeholder="https://x.com/yourname/status/..."
+                  value={commentLink}
+                  onChange={(e) => setCommentLink(e.target.value)}
+                  required
+                  className="w-full bg-bg-primary/50 border border-border-subtle rounded-xl px-4 py-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/30 transition-colors font-mono text-xs"
+                />
+              </div>
+            </div>
+
+            {/* Task 5 — Wallet */}
+            <div className="card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-7 h-7 rounded-lg bg-purple-500/10 flex items-center justify-center shrink-0">
+                  <span className="text-xs font-heading font-bold text-purple-400">5</span>
+                </div>
+                <span className="text-sm font-medium text-text-primary">Submit EVM address</span>
+              </div>
+              <div>
+                <label className="block text-xs text-text-muted mb-1.5">Your wallet address</label>
                 <input
                   type="text"
                   placeholder="0x..."
@@ -149,20 +227,23 @@ export default function WhitelistPage() {
                   required
                   className="w-full bg-bg-primary/50 border border-border-subtle rounded-xl px-4 py-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/30 transition-colors font-mono"
                 />
-                {error && (
-                  <p className="text-xs text-accent-red mt-2">{error}</p>
-                )}
               </div>
+            </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className={`w-full text-base py-3.5 btn ${submitting ? "btn-secondary" : "btn-primary"}`}
-              >
-                {submitting ? "Submitting..." : "Submit Application"}
-              </button>
-            </form>
-          </>
+            {error && (
+              <div className="card border-l-2 border-accent-red">
+                <p className="text-sm text-accent-red">{error}</p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className={`w-full text-base py-3.5 btn ${submitting ? "btn-secondary" : "btn-primary"}`}
+            >
+              {submitting ? "Submitting..." : "Submit Application"}
+            </button>
+          </form>
         )}
       </div>
     </div>
