@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { useAccount, useConnect } from "wagmi";
 import { injected } from "wagmi/connectors";
@@ -15,12 +13,10 @@ export default function TestnetPage() {
   const { isConnected } = useAccount();
   const { connect } = useConnect();
 
-  // Mint state
   const [quantity, setQuantity] = useState(1);
   const [isMinting, setIsMinting] = useState(false);
   const [showMintSuccess, setShowMintSuccess] = useState(false);
 
-  // Forge state
   const [selectedNFT, setSelectedNFT] = useState<NFTItem | null>(null);
   const [isBurning, setIsBurning] = useState(false);
   const [burnComplete, setBurnComplete] = useState(false);
@@ -48,13 +44,11 @@ export default function TestnetPage() {
     }, 3000);
   };
 
-  // TODO: replace with real data from contract
   const userNFTs: NFTItem[] = [];
 
   return (
     <div className="min-h-screen pt-24 pb-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        {/* Header */}
         <div className="text-center mb-10">
           <h1 className="font-heading text-3xl sm:text-4xl font-bold text-text-primary mb-2">
             Testnet
@@ -64,7 +58,7 @@ export default function TestnetPage() {
           </p>
         </div>
 
-        {/* ───── MINT SECTION ───── */}
+        {/* MINT SECTION */}
         <div className="mb-10">
           <h2 className="font-heading text-sm font-bold text-text-muted uppercase tracking-wider mb-4">
             Mint
@@ -74,7 +68,7 @@ export default function TestnetPage() {
             {showMintSuccess ? (
               <div className="text-center py-6">
                 <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
-                  <span className="text-4xl font-bold text-purple-400">✓</span>
+                  <span className="text-4xl font-bold text-purple-400">&#10003;</span>
                 </div>
                 <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
                   Minted Successfully!
@@ -91,14 +85,13 @@ export default function TestnetPage() {
               </div>
             ) : (
               <>
-                {/* Quantity Selector */}
                 <div className="flex items-center justify-center gap-5 mb-8 pt-2">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     className="w-11 h-11 rounded-xl bg-bg-secondary border border-border-card flex items-center justify-center text-lg text-text-secondary hover:text-text-primary hover:border-purple-500/40 transition-all"
                     disabled={isMinting}
                   >
-                    −
+                    &minus;
                   </button>
                   <div className="w-20 h-20 rounded-2xl bg-bg-secondary border border-border-card flex items-center justify-center">
                     <span className="text-3xl font-heading font-bold text-text-primary">{quantity}</span>
@@ -112,7 +105,6 @@ export default function TestnetPage() {
                   </button>
                 </div>
 
-                {/* Info */}
                 <div className="space-y-3 mb-6">
                   <div className="flex justify-between text-sm">
                     <span className="text-text-muted">Price</span>
@@ -130,7 +122,6 @@ export default function TestnetPage() {
                   </div>
                 </div>
 
-                {/* Mint Button */}
                 <button
                   onClick={handleMint}
                   disabled={isMinting}
@@ -146,10 +137,9 @@ export default function TestnetPage() {
             )}
           </div>
 
-          {/* Mint stats */}
           <div className="grid grid-cols-3 gap-3 mt-4">
             <div className="stat-card">
-              <p className="text-lg font-heading font-bold text-lavender mb-0.5">∞</p>
+              <p className="text-lg font-heading font-bold text-lavender mb-0.5">&infin;</p>
               <p className="text-[10px] text-text-muted uppercase tracking-wider">Supply</p>
             </div>
             <div className="stat-card">
@@ -157,20 +147,19 @@ export default function TestnetPage() {
               <p className="text-[10px] text-text-muted uppercase tracking-wider">Per Mint</p>
             </div>
             <div className="stat-card">
-              <p className="text-lg font-heading font-bold text-accent-cyan mb-0.5">∞</p>
+              <p className="text-lg font-heading font-bold text-accent-cyan mb-0.5">&infin;</p>
               <p className="text-[10px] text-text-muted uppercase tracking-wider">Per Wallet</p>
             </div>
           </div>
         </div>
 
-        {/* ───── FORGE SECTION ───── */}
+        {/* FORGE SECTION */}
         <div>
           <h2 className="font-heading text-sm font-bold text-text-muted uppercase tracking-wider mb-4">
             Forge
           </h2>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* NFT Inventory */}
             <div>
               <p className="text-xs text-text-muted mb-3">Your NFTs</p>
               {userNFTs.length === 0 ? (
@@ -232,7 +221,6 @@ export default function TestnetPage() {
               )}
             </div>
 
-            {/* Forge Area */}
             <div>
               <p className="text-xs text-text-muted mb-3">Activate</p>
               <div className="card">
@@ -278,7 +266,7 @@ export default function TestnetPage() {
                       <div className="bg-bg-secondary/50 rounded-xl p-4 space-y-2">
                         <div className="flex justify-between text-sm">
                           <span className="text-text-muted">Tokens to burn</span>
-                          <span className="text-accent-red font-medium">−1,000 $FRACKS</span>
+                          <span className="text-accent-red font-medium">-1,000 $FRACKS</span>
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-text-muted">Result</span>
@@ -306,7 +294,6 @@ export default function TestnetPage() {
                 )}
               </div>
 
-              {/* Warning */}
               <div className="card mt-4 border-l-2 border-accent-gold">
                 <div className="flex gap-3">
                   <span className="text-accent-gold shrink-0 text-xs font-bold">NOTE</span>
@@ -319,7 +306,6 @@ export default function TestnetPage() {
           </div>
         </div>
 
-        {/* Testnet Note */}
         <div className="card mt-8 border-l-2 border-purple-400">
           <div className="flex gap-3">
             <span className="text-purple-400 shrink-0 text-xs font-bold">INFO</span>

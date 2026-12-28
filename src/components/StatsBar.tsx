@@ -1,5 +1,3 @@
-"use client";
-
 interface StatItemProps {
   label: string;
   value: string;

@@ -1,8 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import Image from "next/image";
-import StatsBar from "@/components/StatsBar";
+import { Link } from "react-router-dom";
+import StatsBar from "../components/StatsBar";
 
 export default function Home() {
   return (
@@ -11,22 +8,18 @@ export default function Home() {
       <section className="relative overflow-hidden min-h-[90vh] flex items-center">
         {/* Banner background */}
         <div className="absolute inset-0">
-          <Image
+          <img
             src="/images/banner.jpg"
             alt="Fracks Banner"
-            fill
-            className="object-cover"
-            priority
+            className="w-full h-full object-cover"
           />
-          {/* Gradient overlay for readability */}
           <div className="absolute inset-0 bg-gradient-to-b from-bg-primary/40 via-bg-primary/20 to-bg-primary" />
           <div className="absolute inset-0 bg-gradient-to-t from-bg-primary via-transparent to-transparent" />
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-32 text-center">
-          {/* Logo */}
           <div className="flex justify-center mb-8 animate-fade-in-up">
-            <Image
+            <img
               src="/images/logo.png"
               alt="Fracks"
               width={80}
@@ -35,7 +28,6 @@ export default function Home() {
             />
           </div>
 
-          {/* Title */}
           <h1
             className="font-heading text-5xl sm:text-7xl font-bold text-white mb-5 tracking-tight animate-fade-in-up"
             style={{ animationDelay: "0.1s" }}
@@ -48,17 +40,16 @@ export default function Home() {
           >
             Mint. Burn. Activate. Earn.
           </p>
-          {/* CTA */}
           <div
             className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-10 animate-fade-in-up"
             style={{ animationDelay: "0.3s" }}
           >
-            <Link href="/testnet">
+            <Link to="/testnet">
               <button className="btn btn-primary text-base px-8 py-3.5">
                 Testnet
               </button>
             </Link>
-            <Link href="/whitelist">
+            <Link to="/whitelist">
               <button className="btn btn-secondary text-base px-8 py-3.5">
                 Apply for Waitlist
               </button>
@@ -88,28 +79,24 @@ export default function Home() {
               title: "Mint",
               desc: "Mint your Fracks NFT and receive 1,000 $FRACKS tokens automatically.",
               color: "text-purple-400",
-              bg: "from-purple-500/10 to-transparent",
             },
             {
               step: "02",
               title: "Burn",
               desc: "Burn your 1,000 tokens in the Forge to activate your NFT.",
               color: "text-sunset-pink",
-              bg: "from-pink-glow/10 to-transparent",
             },
             {
               step: "03",
               title: "Activate",
               desc: "Your NFT is now permanently activated and begins earning reward points.",
               color: "text-accent-cyan",
-              bg: "from-accent-cyan/10 to-transparent",
             },
             {
               step: "04",
               title: "Earn",
               desc: "Accumulate points, climb the leaderboard, and unlock rewards.",
               color: "text-accent-gold",
-              bg: "from-accent-gold/10 to-transparent",
             },
           ].map((item) => (
             <div key={item.step} className="card group">
@@ -139,11 +126,11 @@ export default function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
             <div className="stat-card">
-              <p className="text-3xl font-heading font-bold text-lavender mb-1">∞</p>
+              <p className="text-3xl font-heading font-bold text-lavender mb-1">&infin;</p>
               <p className="text-xs text-text-muted uppercase tracking-wider">NFT Supply</p>
             </div>
             <div className="stat-card">
-              <p className="text-3xl font-heading font-bold text-accent-green mb-1">∞</p>
+              <p className="text-3xl font-heading font-bold text-accent-green mb-1">&infin;</p>
               <p className="text-xs text-text-muted uppercase tracking-wider">Token Supply</p>
             </div>
             <div className="stat-card">
@@ -213,28 +200,28 @@ export default function Home() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {[
             {
-              icon: "✓",
+              icon: "\u2713",
               title: "Sell Unactivated NFT",
               desc: "NFT and its 1,000 tokens move together to the new owner.",
               accent: "border-accent-green",
               iconColor: "text-accent-green bg-accent-green/10",
             },
             {
-              icon: "✕",
+              icon: "\u2715",
               title: "Sell Your Tokens",
               desc: "Your unactivated NFT is automatically burned. No takebacks.",
               accent: "border-accent-red",
               iconColor: "text-accent-red bg-accent-red/10",
             },
             {
-              icon: "⚡",
+              icon: "\u26A1",
               title: "Burn 1,000 Tokens",
               desc: "Your NFT becomes permanently activated and starts earning points.",
               accent: "border-accent-gold",
               iconColor: "text-accent-gold bg-accent-gold/10",
             },
             {
-              icon: "→",
+              icon: "\u2192",
               title: "Sell Activated NFT",
               desc: "Activation status and all earned points transfer to the new owner.",
               accent: "border-accent-cyan",

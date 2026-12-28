@@ -1,7 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import Image from "next/image";
+import { Link } from "react-router-dom";
 import { useAccount, useConnect, useDisconnect } from "wagmi";
 import { injected } from "wagmi/connectors";
 import { useState } from "react";
@@ -20,9 +17,8 @@ export default function Navbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-bg-primary/80 backdrop-blur-xl border-b border-border-subtle">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3">
-            <Image
+          <Link to="/" className="flex items-center gap-3">
+            <img
               src="/images/logo.png"
               alt="Fracks"
               width={32}
@@ -34,38 +30,23 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-1">
-            <Link href="/" className="btn-ghost rounded-lg text-sm">
-              Home
-            </Link>
-            <Link href="/testnet" className="btn-ghost rounded-lg text-sm">
-              Testnet
-            </Link>
-            <Link href="/leaderboard" className="btn-ghost rounded-lg text-sm">
-              Leaderboard
-            </Link>
+            <Link to="/" className="btn-ghost rounded-lg text-sm">Home</Link>
+            <Link to="/testnet" className="btn-ghost rounded-lg text-sm">Testnet</Link>
+            <Link to="/leaderboard" className="btn-ghost rounded-lg text-sm">Leaderboard</Link>
           </div>
 
-          {/* Wallet Button */}
           <div className="flex items-center gap-3">
             {isConnected ? (
-              <button
-                onClick={() => disconnect()}
-                className="btn btn-secondary text-sm py-2 px-4"
-              >
+              <button onClick={() => disconnect()} className="btn btn-secondary text-sm py-2 px-4">
                 {truncatedAddress}
               </button>
             ) : (
-              <button
-                onClick={() => connect({ connector: injected() })}
-                className="btn btn-primary text-sm py-2 px-4"
-              >
+              <button onClick={() => connect({ connector: injected() })} className="btn btn-primary text-sm py-2 px-4">
                 Connect
               </button>
             )}
 
-            {/* Mobile menu toggle */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
               className="md:hidden p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-card transition-colors"
@@ -81,19 +62,12 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Nav */}
         {mobileOpen && (
           <div className="md:hidden py-4 border-t border-border-subtle">
             <div className="flex flex-col gap-1">
-              <Link href="/" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
-                Home
-              </Link>
-              <Link href="/testnet" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
-                Testnet
-              </Link>
-              <Link href="/leaderboard" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">
-                Leaderboard
-              </Link>
+              <Link to="/" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">Home</Link>
+              <Link to="/testnet" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">Testnet</Link>
+              <Link to="/leaderboard" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">Leaderboard</Link>
             </div>
           </div>
         )}

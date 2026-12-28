@@ -52,5 +52,5 @@ export const config = createConfig({
   transports: {
     [inkSepolia.id]: http(),
   },
-  ssr: true,
+  ssr: false,
 });

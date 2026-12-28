@@ -1,11 +1,9 @@
-"use client";
-
 import { useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 
 function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  const url = import.meta.env.VITE_SUPABASE_URL || "";
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
   return createClient(url, key);
 }
 
@@ -29,26 +27,19 @@ export default function WhitelistPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  // Progressive step — user must complete each to unlock the next
   const [currentStep, setCurrentStep] = useState<Step>(1);
 
-  // Task 1: follow + username
   const [followClicked, setFollowClicked] = useState(false);
   const [xUsername, setXUsername] = useState("");
   const [usernameConfirmed, setUsernameConfirmed] = useState(false);
 
-  // Task 2: like
   const [likeClicked, setLikeClicked] = useState(false);
-
-  // Task 3: quote
   const [quoteClicked, setQuoteClicked] = useState(false);
 
-  // Task 4: comment link
   const [commentClicked, setCommentClicked] = useState(false);
   const [commentLink, setCommentLink] = useState("");
   const [commentConfirmed, setCommentConfirmed] = useState(false);
 
-  // Task 5: wallet
   const [wallet, setWallet] = useState("");
 
   const confirmUsername = () => {
@@ -61,13 +52,8 @@ export default function WhitelistPage() {
     setCurrentStep(2);
   };
 
-  const confirmLike = () => {
-    setCurrentStep(3);
-  };
-
-  const confirmQuote = () => {
-    setCurrentStep(4);
-  };
+  const confirmLike = () => { setCurrentStep(3); };
+  const confirmQuote = () => { setCurrentStep(4); };
 
   const confirmComment = () => {
     if (!isValidXLink(commentLink)) {
@@ -122,7 +108,6 @@ export default function WhitelistPage() {
 
   const stepDone = (step: number) => currentStep > step;
   const stepActive = (step: number) => currentStep === step;
-  const stepLocked = (step: number) => currentStep < step;
 
   const badgeClasses = (step: number) => {
     if (stepDone(step))
@@ -136,9 +121,7 @@ export default function WhitelistPage() {
     if (stepDone(step))
       return <span className="text-xs font-bold text-accent-green">&#10003;</span>;
     return (
-      <span
-        className={`text-xs font-heading font-bold ${stepActive(step) ? "text-purple-400" : "text-text-muted/40"}`}
-      >
+      <span className={`text-xs font-heading font-bold ${stepActive(step) ? "text-purple-400" : "text-text-muted/40"}`}>
         {step}
       </span>
     );
@@ -153,7 +136,6 @@ export default function WhitelistPage() {
   return (
     <div className="min-h-screen pt-24 pb-16">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
-        {/* Header */}
         <div className="text-center mb-10">
           <h1 className="font-heading text-3xl sm:text-4xl font-bold text-text-primary mb-2">
             Whitelist Application
@@ -177,7 +159,7 @@ export default function WhitelistPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {/* ── Task 1: Follow + Username ── */}
+            {/* Task 1: Follow + Username */}
             <div className={cardClasses(1)}>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -197,7 +179,6 @@ export default function WhitelistPage() {
                 )}
               </div>
 
-              {/* Username input unlocks after clicking Follow */}
               {stepActive(1) && followClicked && !usernameConfirmed && (
                 <div className="mt-4 space-y-2 animate-fadeIn">
                   <label className="block text-xs text-text-muted">Your X username</label>
@@ -208,19 +189,12 @@ export default function WhitelistPage() {
                       value={xUsername}
                       onChange={(e) => setXUsername(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          confirmUsername();
-                        }
+                        if (e.key === "Enter") { e.preventDefault(); confirmUsername(); }
                       }}
                       autoFocus
                       className="flex-1 bg-bg-primary/50 border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/30 transition-colors"
                     />
-                    <button
-                      type="button"
-                      onClick={confirmUsername}
-                      className="btn btn-primary text-xs py-2.5 px-5"
-                    >
+                    <button type="button" onClick={confirmUsername} className="btn btn-primary text-xs py-2.5 px-5">
                       Confirm
                     </button>
                   </div>
@@ -231,7 +205,7 @@ export default function WhitelistPage() {
               )}
             </div>
 
-            {/* ── Task 2: Like ── */}
+            {/* Task 2: Like */}
             <div className={cardClasses(2)}>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -241,21 +215,11 @@ export default function WhitelistPage() {
                 {stepActive(2) && (
                   <div className="flex items-center gap-2 shrink-0">
                     {!likeClicked ? (
-                      <a
-                        href="https://x.com/FrackStudio"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setLikeClicked(true)}
-                        className="btn btn-ghost text-xs py-1.5 px-4"
-                      >
+                      <a href="https://x.com/FrackStudio" target="_blank" rel="noopener noreferrer" onClick={() => setLikeClicked(true)} className="btn btn-ghost text-xs py-1.5 px-4">
                         Like
                       </a>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={confirmLike}
-                        className="btn btn-primary text-xs py-1.5 px-4 animate-fadeIn"
-                      >
+                      <button type="button" onClick={confirmLike} className="btn btn-primary text-xs py-1.5 px-4 animate-fadeIn">
                         Done
                       </button>
                     )}
@@ -264,7 +228,7 @@ export default function WhitelistPage() {
               </div>
             </div>
 
-            {/* ── Task 3: Quote ── */}
+            {/* Task 3: Quote */}
             <div className={cardClasses(3)}>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -276,21 +240,11 @@ export default function WhitelistPage() {
                 {stepActive(3) && (
                   <div className="flex items-center gap-2 shrink-0">
                     {!quoteClicked ? (
-                      <a
-                        href="https://x.com/FrackStudio"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setQuoteClicked(true)}
-                        className="btn btn-ghost text-xs py-1.5 px-4"
-                      >
+                      <a href="https://x.com/FrackStudio" target="_blank" rel="noopener noreferrer" onClick={() => setQuoteClicked(true)} className="btn btn-ghost text-xs py-1.5 px-4">
                         Quote
                       </a>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={confirmQuote}
-                        className="btn btn-primary text-xs py-1.5 px-4 animate-fadeIn"
-                      >
+                      <button type="button" onClick={confirmQuote} className="btn btn-primary text-xs py-1.5 px-4 animate-fadeIn">
                         Done
                       </button>
                     )}
@@ -299,7 +253,7 @@ export default function WhitelistPage() {
               </div>
             </div>
 
-            {/* ── Task 4: Tag frens + comment link ── */}
+            {/* Task 4: Tag frens + comment link */}
             <div className={cardClasses(4)}>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -307,13 +261,7 @@ export default function WhitelistPage() {
                   <span className="text-sm font-medium text-text-primary">Tag two frens in the comment</span>
                 </div>
                 {stepActive(4) && !commentClicked && (
-                  <a
-                    href="https://x.com/FrackStudio"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setCommentClicked(true)}
-                    className="btn btn-ghost text-xs py-1.5 px-4 shrink-0"
-                  >
+                  <a href="https://x.com/FrackStudio" target="_blank" rel="noopener noreferrer" onClick={() => setCommentClicked(true)} className="btn btn-ghost text-xs py-1.5 px-4 shrink-0">
                     Comment
                   </a>
                 )}
@@ -329,19 +277,12 @@ export default function WhitelistPage() {
                       value={commentLink}
                       onChange={(e) => setCommentLink(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          confirmComment();
-                        }
+                        if (e.key === "Enter") { e.preventDefault(); confirmComment(); }
                       }}
                       autoFocus
                       className="flex-1 bg-bg-primary/50 border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/30 transition-colors font-mono text-xs"
                     />
-                    <button
-                      type="button"
-                      onClick={confirmComment}
-                      className="btn btn-primary text-xs py-2.5 px-5"
-                    >
+                    <button type="button" onClick={confirmComment} className="btn btn-primary text-xs py-2.5 px-5">
                       Confirm
                     </button>
                   </div>
@@ -352,7 +293,7 @@ export default function WhitelistPage() {
               )}
             </div>
 
-            {/* ── Task 5: EVM Wallet ── */}
+            {/* Task 5: EVM Wallet */}
             <div className={cardClasses(5)}>
               <div className="flex items-center gap-3 mb-1">
                 <div className={badgeClasses(5)}>{badgeContent(5)}</div>
