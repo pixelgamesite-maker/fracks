@@ -70,8 +70,19 @@ export default function TestnetPage() {
     query: { enabled: !!address },
   });
 
-  // Parse NFT data
-  const userNFTs: NFTData[] = (userNFTsRaw as NFTData[] | undefined) ?? [];
+  // Parse NFT data from two-array return: [tokenIds[], data[]]
+  const userNFTs: NFTData[] = (() => {
+    if (!userNFTsRaw) return [];
+    const [tokenIds, data] = userNFTsRaw as [bigint[], { status: number; points: bigint; activatedAt: bigint; mintedAt: bigint }[]];
+    if (!tokenIds || !data) return [];
+    return tokenIds.map((tokenId, i) => ({
+      tokenId,
+      status: data[i].status,
+      points: data[i].points,
+      activatedAt: data[i].activatedAt,
+      mintedAt: data[i].mintedAt,
+    }));
+  })();
 
   // Pending points for selected NFT
   const { data: pendingPoints, refetch: refetchPendingPoints } =
@@ -168,14 +179,12 @@ export default function TestnetPage() {
       return;
     }
     setMintCount(0);
-    // Mint one at a time (contract mints 1 per call)
-    for (let i = 0; i < quantity; i++) {
-      writeMint({
-        address: CONTRACTS.nft as `0x${string}`,
-        abi: FRACKS_NFT_ABI,
-        functionName: "mint",
-      });
-    }
+    writeMint({
+      address: CONTRACTS.nft as `0x${string}`,
+      abi: FRACKS_NFT_ABI,
+      functionName: "mint",
+      args: [BigInt(quantity)],
+    });
   };
 
   const activationCost = parseUnits("1000", 18);

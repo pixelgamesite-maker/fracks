@@ -13,7 +13,7 @@ export const FRACKS_NFT_ABI = [
     name: "mint",
     type: "function",
     stateMutability: "nonpayable",
-    inputs: [],
+    inputs: [{ name: "quantity", type: "uint256" }],
     outputs: [],
   },
   {
@@ -36,14 +36,15 @@ export const FRACKS_NFT_ABI = [
     stateMutability: "view",
     inputs: [{ name: "owner", type: "address" }],
     outputs: [
+      { name: "tokenIds", type: "uint256[]" },
       {
+        name: "data",
         type: "tuple[]",
         components: [
-          { name: "tokenId", type: "uint256" },
           { name: "status", type: "uint8" },
           { name: "points", type: "uint256" },
-          { name: "mintedAt", type: "uint256" },
           { name: "activatedAt", type: "uint256" },
+          { name: "mintedAt", type: "uint256" },
         ],
       },
     ],
