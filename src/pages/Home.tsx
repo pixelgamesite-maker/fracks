@@ -79,7 +79,7 @@ export default function Home() {
             and delivering real value to holders.
           </p>
           <p>
-            The studio aims to redefine how art exists in Web3 — moving beyond collectibles by
+            The studio aims to redefine how art exists in Web3, moving beyond collectibles by
             giving artwork purpose, functionality, and a place within a broader ecosystem.
           </p>
         </div>
@@ -105,7 +105,7 @@ export default function Home() {
               burn the tokens to activate their NFT and begin earning reward points, or trade them freely.
             </p>
             <p>
-              The catch — if you sell your tokens before activating, your NFT is automatically
+              The catch: if you sell your tokens before activating, your NFT is automatically
               burned. No warnings, no takebacks. But once activated, your NFT is permanent,
               tradable, and carries its earned points with it to the next owner.
             </p>
