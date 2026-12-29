@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
-import { useAccount, useConnect, useDisconnect } from "wagmi";
-import { injected } from "wagmi/connectors";
+import { useAccount } from "wagmi";
+import { useConnectModal, useAccountModal } from "@rainbow-me/rainbowkit";
 import { useState } from "react";
 
 export default function Navbar() {
   const { address, isConnected } = useAccount();
-  const { connect } = useConnect();
-  const { disconnect } = useDisconnect();
+  const { openConnectModal } = useConnectModal();
+  const { openAccountModal } = useAccountModal();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const truncatedAddress = address
@@ -38,11 +38,11 @@ export default function Navbar() {
 
           <div className="flex items-center gap-3">
             {isConnected ? (
-              <button onClick={() => disconnect()} className="btn btn-secondary text-sm py-2 px-4">
+              <button onClick={openAccountModal} className="btn btn-secondary text-sm py-2 px-4">
                 {truncatedAddress}
               </button>
             ) : (
-              <button onClick={() => connect({ connector: injected() })} className="btn btn-primary text-sm py-2 px-4">
+              <button onClick={openConnectModal} className="btn btn-primary text-sm py-2 px-4">
                 Connect
               </button>
             )}

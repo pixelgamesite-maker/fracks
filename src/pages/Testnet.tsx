@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
 import {
   useAccount,
-  useConnect,
   useReadContract,
   useWriteContract,
   useWaitForTransactionReceipt,
 } from "wagmi";
-import { injected } from "wagmi/connectors";
+import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { formatUnits, parseUnits } from "viem";
 import {
   CONTRACTS,
@@ -25,7 +24,7 @@ interface NFTData {
 
 export default function TestnetPage() {
   const { address, isConnected } = useAccount();
-  const { connect } = useConnect();
+  const { openConnectModal } = useConnectModal();
 
   const [quantity, setQuantity] = useState(1);
   const [mintCount, setMintCount] = useState(0);
@@ -165,7 +164,7 @@ export default function TestnetPage() {
 
   const handleMint = () => {
     if (!isConnected) {
-      connect({ connector: injected() });
+      openConnectModal?.();
       return;
     }
     setMintCount(0);
