@@ -30,7 +30,7 @@ export default function TestnetPage() {
   const [showMintSuccess, setShowMintSuccess] = useState(false);
   const [selectedNFT, setSelectedNFT] = useState<NFTData | null>(null);
 
-  const maxMint = 50;
+  const maxPerWallet = 3;
 
   // --- Read contract data ---
 
@@ -225,6 +225,17 @@ export default function TestnetPage() {
     });
   };
 
+  // --- Mint limit ---
+  const owned = userNFTs.length;
+  const mintableLeft = Math.max(0, maxPerWallet - owned);
+  const maxQty = Math.max(1, mintableLeft);
+  const walletFull = isConnected && owned >= maxPerWallet;
+
+  // Clamp quantity when limit changes
+  useEffect(() => {
+    setQuantity((q) => Math.min(Math.max(1, q), maxQty));
+  }, [maxQty]);
+
   const statusLabel = (s: number) =>
     s === 0 ? "Inactive" : s === 1 ? "Active" : "Retired";
   const statusColor = (s: number) =>
@@ -297,7 +308,7 @@ export default function TestnetPage() {
                     </span>
                   </div>
                   <button
-                    onClick={() => setQuantity(Math.min(maxMint, quantity + 1))}
+                    onClick={() => setQuantity(Math.min(maxQty, quantity + 1))}
                     className="w-11 h-11 rounded-xl bg-bg-secondary border border-border-card flex items-center justify-center text-lg text-text-secondary hover:text-text-primary hover:border-purple-500/40 transition-all"
                     disabled={isMintPending}
                   >
@@ -324,13 +335,15 @@ export default function TestnetPage() {
 
                 <button
                   onClick={handleMint}
-                  disabled={isMintPending || mintConfirming || (mintActive !== undefined && !(mintActive as boolean))}
+                  disabled={isMintPending || mintConfirming || walletFull || (mintActive !== undefined && !(mintActive as boolean))}
                   className={`w-full btn py-4 text-base ${
                     isMintPending || mintConfirming ? "btn-secondary" : "btn-primary"
                   }`}
                 >
                   {!isConnected
                     ? "Connect Wallet to Mint"
+                    : walletFull
+                    ? `Max ${maxPerWallet} NFTs per wallet reached`
                     : isMintPending
                     ? "Confirm in Wallet..."
                     : mintConfirming
@@ -370,7 +383,7 @@ export default function TestnetPage() {
             </div>
             <div className="stat-card">
               <p className="text-lg font-heading font-bold text-accent-cyan mb-0.5">
-                &infin;
+                {maxPerWallet}
               </p>
               <p className="text-[10px] text-text-muted uppercase tracking-wider">
                 Per Wallet
