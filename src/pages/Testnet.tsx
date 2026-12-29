@@ -1,50 +1,226 @@
-import { useState } from "react";
-import { useAccount, useConnect } from "wagmi";
+import { useState, useEffect } from "react";
+import {
+  useAccount,
+  useConnect,
+  useReadContract,
+  useWriteContract,
+  useWaitForTransactionReceipt,
+} from "wagmi";
 import { injected } from "wagmi/connectors";
+import { formatUnits, parseUnits } from "viem";
+import {
+  CONTRACTS,
+  FRACKS_NFT_ABI,
+  FRACKS_TOKEN_ABI,
+  FRACKS_FORGE_ABI,
+} from "../lib/contracts";
 
-interface NFTItem {
-  id: number;
-  status: "unactivated" | "activated";
-  points: number;
-  tokenBalance: number;
+interface NFTData {
+  tokenId: bigint;
+  status: number; // 0=UNACTIVATED, 1=ACTIVATED, 2=RETIRED
+  points: bigint;
+  mintedAt: bigint;
+  activatedAt: bigint;
 }
 
 export default function TestnetPage() {
-  const { isConnected } = useAccount();
+  const { address, isConnected } = useAccount();
   const { connect } = useConnect();
 
   const [quantity, setQuantity] = useState(1);
-  const [isMinting, setIsMinting] = useState(false);
-  const [showMintSuccess, setShowMintSuccess] = useState(false);
-
-  const [selectedNFT, setSelectedNFT] = useState<NFTItem | null>(null);
-  const [isBurning, setIsBurning] = useState(false);
-  const [burnComplete, setBurnComplete] = useState(false);
+  const [mintCount, setMintCount] = useState(0);
+  const [selectedNFT, setSelectedNFT] = useState<NFTData | null>(null);
 
   const maxMint = 50;
 
-  const handleMint = async () => {
+  // --- Read contract data ---
+
+  const { data: totalSupply, refetch: refetchSupply } = useReadContract({
+    address: CONTRACTS.nft as `0x${string}`,
+    abi: FRACKS_NFT_ABI,
+    functionName: "totalSupply",
+  });
+
+  const { data: mintActive } = useReadContract({
+    address: CONTRACTS.nft as `0x${string}`,
+    abi: FRACKS_NFT_ABI,
+    functionName: "mintActive",
+  });
+
+  const { data: tokenBalance, refetch: refetchTokenBalance } = useReadContract({
+    address: CONTRACTS.token as `0x${string}`,
+    abi: FRACKS_TOKEN_ABI,
+    functionName: "balanceOf",
+    args: address ? [address] : undefined,
+    query: { enabled: !!address },
+  });
+
+  const { data: userNFTsRaw, refetch: refetchNFTs } = useReadContract({
+    address: CONTRACTS.nft as `0x${string}`,
+    abi: FRACKS_NFT_ABI,
+    functionName: "getNFTsByOwner",
+    args: address ? [address] : undefined,
+    query: { enabled: !!address },
+  });
+
+  const { data: allowance, refetch: refetchAllowance } = useReadContract({
+    address: CONTRACTS.token as `0x${string}`,
+    abi: FRACKS_TOKEN_ABI,
+    functionName: "allowance",
+    args: address ? [address, CONTRACTS.forge as `0x${string}`] : undefined,
+    query: { enabled: !!address },
+  });
+
+  // Parse NFT data
+  const userNFTs: NFTData[] = (userNFTsRaw as NFTData[] | undefined) ?? [];
+
+  // Pending points for selected NFT
+  const { data: pendingPoints, refetch: refetchPendingPoints } =
+    useReadContract({
+      address: CONTRACTS.forge as `0x${string}`,
+      abi: FRACKS_FORGE_ABI,
+      functionName: "pendingPoints",
+      args: selectedNFT ? [selectedNFT.tokenId] : undefined,
+      query: { enabled: !!selectedNFT && selectedNFT.status === 1 },
+    });
+
+  // --- Write contract calls ---
+
+  const {
+    writeContract: writeMint,
+    data: mintHash,
+    isPending: isMintPending,
+    reset: resetMint,
+  } = useWriteContract();
+
+  const {
+    writeContract: writeApprove,
+    data: approveHash,
+    isPending: isApprovePending,
+  } = useWriteContract();
+
+  const {
+    writeContract: writeActivate,
+    data: activateHash,
+    isPending: isActivatePending,
+  } = useWriteContract();
+
+  const {
+    writeContract: writeClaim,
+    data: claimHash,
+    isPending: isClaimPending,
+  } = useWriteContract();
+
+  // --- Wait for tx receipts ---
+
+  const { isSuccess: mintConfirmed } = useWaitForTransactionReceipt({
+    hash: mintHash,
+  });
+
+  const { isSuccess: approveConfirmed } = useWaitForTransactionReceipt({
+    hash: approveHash,
+  });
+
+  const { isSuccess: activateConfirmed } = useWaitForTransactionReceipt({
+    hash: activateHash,
+  });
+
+  const { isSuccess: claimConfirmed } = useWaitForTransactionReceipt({
+    hash: claimHash,
+  });
+
+  // --- Effects: refetch on confirmations ---
+
+  useEffect(() => {
+    if (mintConfirmed) {
+      setMintCount((c) => c + 1);
+      refetchSupply();
+      refetchTokenBalance();
+      refetchNFTs();
+    }
+  }, [mintConfirmed]);
+
+  useEffect(() => {
+    if (approveConfirmed) {
+      refetchAllowance();
+    }
+  }, [approveConfirmed]);
+
+  useEffect(() => {
+    if (activateConfirmed) {
+      refetchNFTs();
+      refetchTokenBalance();
+      setSelectedNFT(null);
+    }
+  }, [activateConfirmed]);
+
+  useEffect(() => {
+    if (claimConfirmed) {
+      refetchNFTs();
+      refetchPendingPoints();
+    }
+  }, [claimConfirmed]);
+
+  // --- Handlers ---
+
+  const handleMint = () => {
     if (!isConnected) {
       connect({ connector: injected() });
       return;
     }
-    setIsMinting(true);
-    setTimeout(() => {
-      setShowMintSuccess(true);
-      setIsMinting(false);
-    }, 2000);
+    setMintCount(0);
+    // Mint one at a time (contract mints 1 per call)
+    for (let i = 0; i < quantity; i++) {
+      writeMint({
+        address: CONTRACTS.nft as `0x${string}`,
+        abi: FRACKS_NFT_ABI,
+        functionName: "mint",
+      });
+    }
   };
 
-  const handleBurn = async () => {
+  const activationCost = parseUnits("1000", 18);
+  const needsApproval =
+    allowance !== undefined && (allowance as bigint) < activationCost;
+
+  const handleApprove = () => {
+    writeApprove({
+      address: CONTRACTS.token as `0x${string}`,
+      abi: FRACKS_TOKEN_ABI,
+      functionName: "approve",
+      args: [CONTRACTS.forge as `0x${string}`, activationCost],
+    });
+  };
+
+  const handleActivate = () => {
     if (!selectedNFT) return;
-    setIsBurning(true);
-    setTimeout(() => {
-      setIsBurning(false);
-      setBurnComplete(true);
-    }, 3000);
+    writeActivate({
+      address: CONTRACTS.forge as `0x${string}`,
+      abi: FRACKS_FORGE_ABI,
+      functionName: "activate",
+      args: [selectedNFT.tokenId],
+    });
   };
 
-  const userNFTs: NFTItem[] = [];
+  const handleClaim = (tokenId: bigint) => {
+    writeClaim({
+      address: CONTRACTS.forge as `0x${string}`,
+      abi: FRACKS_FORGE_ABI,
+      functionName: "claimPoints",
+      args: [tokenId],
+    });
+  };
+
+  const statusLabel = (s: number) =>
+    s === 0 ? "Inactive" : s === 1 ? "Active" : "Retired";
+  const statusColor = (s: number) =>
+    s === 1
+      ? "bg-accent-cyan/15 text-accent-cyan"
+      : s === 2
+      ? "bg-red-500/15 text-red-400"
+      : "bg-bg-secondary text-text-muted";
+
+  const showMintSuccess = mintConfirmed && mintCount > 0;
 
   return (
     <div className="min-h-screen pt-24 pb-16">
@@ -56,6 +232,11 @@ export default function TestnetPage() {
           <p className="text-sm text-text-secondary">
             Mint, activate, and earn on Ink Sepolia
           </p>
+          {isConnected && tokenBalance !== undefined && (
+            <p className="text-xs text-accent-green mt-2">
+              Balance: {Number(formatUnits(tokenBalance as bigint, 18)).toLocaleString()} $FRACKS
+            </p>
+          )}
         </div>
 
         {/* MINT SECTION */}
@@ -68,7 +249,9 @@ export default function TestnetPage() {
             {showMintSuccess ? (
               <div className="text-center py-6">
                 <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
-                  <span className="text-4xl font-bold text-purple-400">&#10003;</span>
+                  <span className="text-4xl font-bold text-purple-400">
+                    &#10003;
+                  </span>
                 </div>
                 <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
                   Minted Successfully!
@@ -77,7 +260,7 @@ export default function TestnetPage() {
                   +{(quantity * 1000).toLocaleString()} $FRACKS received
                 </p>
                 <button
-                  onClick={() => setShowMintSuccess(false)}
+                  onClick={() => resetMint()}
                   className="w-full btn btn-primary py-3"
                 >
                   Mint Another
@@ -89,17 +272,19 @@ export default function TestnetPage() {
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     className="w-11 h-11 rounded-xl bg-bg-secondary border border-border-card flex items-center justify-center text-lg text-text-secondary hover:text-text-primary hover:border-purple-500/40 transition-all"
-                    disabled={isMinting}
+                    disabled={isMintPending}
                   >
                     &minus;
                   </button>
                   <div className="w-20 h-20 rounded-2xl bg-bg-secondary border border-border-card flex items-center justify-center">
-                    <span className="text-3xl font-heading font-bold text-text-primary">{quantity}</span>
+                    <span className="text-3xl font-heading font-bold text-text-primary">
+                      {quantity}
+                    </span>
                   </div>
                   <button
                     onClick={() => setQuantity(Math.min(maxMint, quantity + 1))}
                     className="w-11 h-11 rounded-xl bg-bg-secondary border border-border-card flex items-center justify-center text-lg text-text-secondary hover:text-text-primary hover:border-purple-500/40 transition-all"
-                    disabled={isMinting}
+                    disabled={isMintPending}
                   >
                     +
                   </button>
@@ -124,13 +309,17 @@ export default function TestnetPage() {
 
                 <button
                   onClick={handleMint}
-                  disabled={isMinting}
-                  className={`w-full btn py-4 text-base ${isMinting ? "btn-secondary" : "btn-primary"}`}
+                  disabled={isMintPending || (mintActive !== undefined && !(mintActive as boolean))}
+                  className={`w-full btn py-4 text-base ${
+                    isMintPending ? "btn-secondary" : "btn-primary"
+                  }`}
                 >
                   {!isConnected
                     ? "Connect Wallet to Mint"
-                    : isMinting
-                    ? "Minting..."
+                    : isMintPending
+                    ? "Confirm in Wallet..."
+                    : mintActive === false
+                    ? "Minting Paused"
                     : `Mint ${quantity} NFT${quantity > 1 ? "s" : ""}`}
                 </button>
               </>
@@ -139,16 +328,30 @@ export default function TestnetPage() {
 
           <div className="grid grid-cols-3 gap-3 mt-4">
             <div className="stat-card">
-              <p className="text-lg font-heading font-bold text-lavender mb-0.5">&infin;</p>
-              <p className="text-[10px] text-text-muted uppercase tracking-wider">Supply</p>
+              <p className="text-lg font-heading font-bold text-lavender mb-0.5">
+                {totalSupply !== undefined
+                  ? Number(totalSupply).toLocaleString()
+                  : "--"}
+              </p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">
+                Minted
+              </p>
             </div>
             <div className="stat-card">
-              <p className="text-lg font-heading font-bold text-accent-green mb-0.5">1,000</p>
-              <p className="text-[10px] text-text-muted uppercase tracking-wider">Per Mint</p>
+              <p className="text-lg font-heading font-bold text-accent-green mb-0.5">
+                1,000
+              </p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">
+                Per Mint
+              </p>
             </div>
             <div className="stat-card">
-              <p className="text-lg font-heading font-bold text-accent-cyan mb-0.5">&infin;</p>
-              <p className="text-[10px] text-text-muted uppercase tracking-wider">Per Wallet</p>
+              <p className="text-lg font-heading font-bold text-accent-cyan mb-0.5">
+                &infin;
+              </p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">
+                Per Wallet
+              </p>
             </div>
           </div>
         </div>
@@ -162,7 +365,14 @@ export default function TestnetPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div>
               <p className="text-xs text-text-muted mb-3">Your NFTs</p>
-              {userNFTs.length === 0 ? (
+              {!isConnected ? (
+                <div className="card text-center py-10">
+                  <div className="text-2xl mb-3 text-text-muted">--</div>
+                  <p className="text-sm text-text-muted">
+                    Connect wallet to view your NFTs
+                  </p>
+                </div>
+              ) : userNFTs.length === 0 ? (
                 <div className="card text-center py-10">
                   <div className="text-2xl mb-3 text-text-muted">--</div>
                   <p className="text-sm text-text-muted">
@@ -173,47 +383,72 @@ export default function TestnetPage() {
                 <div className="space-y-3">
                   {userNFTs.map((nft) => (
                     <div
-                      key={nft.id}
+                      key={Number(nft.tokenId)}
                       onClick={() => {
-                        if (nft.status === "unactivated") {
+                        if (nft.status === 0) {
                           setSelectedNFT(nft);
-                          setBurnComplete(false);
                         }
                       }}
-                      className={`card cursor-pointer transition-all ${
-                        selectedNFT?.id === nft.id
+                      className={`card transition-all ${
+                        nft.status === 0 ? "cursor-pointer" : ""
+                      } ${
+                        selectedNFT &&
+                        Number(selectedNFT.tokenId) === Number(nft.tokenId)
                           ? "border-purple-500/50 bg-purple-500/5"
                           : ""
-                      } ${nft.status === "activated" ? "opacity-60" : ""}`}
+                      } ${nft.status === 2 ? "opacity-40" : ""}`}
                     >
                       <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
-                          nft.status === "activated"
-                            ? "bg-accent-cyan/10 border border-accent-cyan/20"
-                            : "bg-bg-secondary border border-border-card"
-                        }`}>
+                        <div
+                          className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                            nft.status === 1
+                              ? "bg-accent-cyan/10 border border-accent-cyan/20"
+                              : "bg-bg-secondary border border-border-card"
+                          }`}
+                        >
                           <span className="text-sm font-bold">
-                            {nft.status === "activated" ? "ON" : "OFF"}
+                            {nft.status === 1
+                              ? "ON"
+                              : nft.status === 2
+                              ? "X"
+                              : "OFF"}
                           </span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <span className="text-sm font-medium text-text-primary">
-                              Fracks #{String(nft.id).padStart(3, "0")}
+                              Fracks #
+                              {String(Number(nft.tokenId)).padStart(3, "0")}
                             </span>
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                              nft.status === "activated"
-                                ? "bg-accent-cyan/15 text-accent-cyan"
-                                : "bg-bg-secondary text-text-muted"
-                            }`}>
-                              {nft.status === "activated" ? "Active" : "Inactive"}
+                            <span
+                              className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${statusColor(
+                                nft.status
+                              )}`}
+                            >
+                              {statusLabel(nft.status)}
                             </span>
                           </div>
                           <div className="flex gap-4 text-xs text-text-muted">
-                            <span>Tokens: <span className={nft.tokenBalance > 0 ? "text-accent-green" : "text-text-muted"}>{nft.tokenBalance.toLocaleString()}</span></span>
-                            <span>Points: <span className="text-lavender">{nft.points}</span></span>
+                            <span>
+                              Points:{" "}
+                              <span className="text-lavender">
+                                {Number(nft.points).toLocaleString()}
+                              </span>
+                            </span>
                           </div>
                         </div>
+                        {nft.status === 1 && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleClaim(nft.tokenId);
+                            }}
+                            disabled={isClaimPending}
+                            className="btn btn-primary text-xs px-3 py-1.5"
+                          >
+                            {isClaimPending ? "..." : "Claim"}
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -227,66 +462,96 @@ export default function TestnetPage() {
                 {!selectedNFT ? (
                   <div className="text-center py-14">
                     <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-sunset-pink/10 border border-sunset-pink/20 flex items-center justify-center">
-                      <span className="text-sm font-heading font-bold text-sunset-pink">BURN</span>
+                      <span className="text-sm font-heading font-bold text-sunset-pink">
+                        BURN
+                      </span>
                     </div>
                     <p className="text-sm text-text-muted">
                       Select an inactive NFT to activate it
                     </p>
                   </div>
-                ) : burnComplete ? (
+                ) : activateConfirmed ? (
                   <div className="text-center py-10">
                     <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center">
-                      <span className="text-sm font-heading font-bold text-accent-cyan">ACTIVE</span>
+                      <span className="text-sm font-heading font-bold text-accent-cyan">
+                        ACTIVE
+                      </span>
                     </div>
                     <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
                       Activated!
                     </h3>
                     <p className="text-sm text-text-secondary">
-                      Fracks #{String(selectedNFT.id).padStart(3, "0")} is now earning points
+                      Fracks #
+                      {String(Number(selectedNFT.tokenId)).padStart(3, "0")} is
+                      now earning points
                     </p>
                   </div>
                 ) : (
                   <div className="py-4">
                     <div className="text-center mb-6">
-                      <div className={`w-20 h-20 mx-auto rounded-2xl flex items-center justify-center transition-all duration-500 ${
-                        isBurning
-                          ? "bg-sunset-pink/20 border border-sunset-pink/40 scale-110"
-                          : "bg-bg-secondary border border-border-card"
-                      }`}>
-                        <span className="text-sm font-heading font-bold">{isBurning ? <span className="text-sunset-pink">BURN</span> : <span className="text-text-muted">FORGE</span>}</span>
+                      <div
+                        className={`w-20 h-20 mx-auto rounded-2xl flex items-center justify-center transition-all duration-500 ${
+                          isActivatePending || isApprovePending
+                            ? "bg-sunset-pink/20 border border-sunset-pink/40 scale-110"
+                            : "bg-bg-secondary border border-border-card"
+                        }`}
+                      >
+                        <span className="text-sm font-heading font-bold">
+                          {isActivatePending || isApprovePending ? (
+                            <span className="text-sunset-pink">BURN</span>
+                          ) : (
+                            <span className="text-text-muted">FORGE</span>
+                          )}
+                        </span>
                       </div>
                     </div>
 
                     <div className="space-y-3 mb-6">
                       <div className="text-center">
                         <span className="text-sm font-medium text-text-primary">
-                          Fracks #{String(selectedNFT.id).padStart(3, "0")}
+                          Fracks #
+                          {String(Number(selectedNFT.tokenId)).padStart(
+                            3,
+                            "0"
+                          )}
                         </span>
                       </div>
                       <div className="bg-bg-secondary/50 rounded-xl p-4 space-y-2">
                         <div className="flex justify-between text-sm">
-                          <span className="text-text-muted">Tokens to burn</span>
-                          <span className="text-accent-red font-medium">-1,000 $FRACKS</span>
+                          <span className="text-text-muted">
+                            Tokens to burn
+                          </span>
+                          <span className="text-accent-red font-medium">
+                            -1,000 $FRACKS
+                          </span>
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-text-muted">Result</span>
-                          <span className="text-accent-cyan font-medium">NFT Activated</span>
+                          <span className="text-accent-cyan font-medium">
+                            NFT Activated
+                          </span>
                         </div>
                       </div>
 
-                      {isBurning ? (
-                        <div className="text-center pt-2">
-                          <p className="text-sm text-sunset-pink animate-pulse mb-3">Forging...</p>
-                          <div className="progress-bar mx-auto max-w-xs">
-                            <div
-                              className="h-full rounded-full transition-all duration-[3000ms]"
-                              style={{ width: "100%", background: "linear-gradient(90deg, #f87171, #ec4899)" }}
-                            />
-                          </div>
-                        </div>
+                      {needsApproval ? (
+                        <button
+                          onClick={handleApprove}
+                          disabled={isApprovePending}
+                          className="w-full btn btn-primary py-3.5 mt-2"
+                        >
+                          {isApprovePending
+                            ? "Approve in Wallet..."
+                            : "Approve $FRACKS"}
+                        </button>
                       ) : (
-                        <button onClick={handleBurn} className="w-full btn btn-primary py-3.5 mt-2">
-                          Burn & Activate
+                        <button
+                          onClick={handleActivate}
+                          disabled={isActivatePending}
+                          className="w-full btn btn-primary py-3.5 mt-2"
+                        >
+                          {isActivatePending
+                            ? "Confirm in Wallet..."
+                            : "Burn & Activate"}
                         </button>
                       )}
                     </div>
@@ -296,9 +561,12 @@ export default function TestnetPage() {
 
               <div className="card mt-4 border-l-2 border-accent-gold">
                 <div className="flex gap-3">
-                  <span className="text-accent-gold shrink-0 text-xs font-bold">NOTE</span>
+                  <span className="text-accent-gold shrink-0 text-xs font-bold">
+                    NOTE
+                  </span>
                   <p className="text-xs text-text-secondary leading-relaxed">
-                    Burning tokens is permanent and cannot be undone. Once activated, your NFT will begin earning points immediately.
+                    Burning tokens is permanent and cannot be undone. Once
+                    activated, your NFT will begin earning points immediately.
                   </p>
                 </div>
               </div>
@@ -308,9 +576,13 @@ export default function TestnetPage() {
 
         <div className="card mt-8 border-l-2 border-purple-400">
           <div className="flex gap-3">
-            <span className="text-purple-400 shrink-0 text-xs font-bold">INFO</span>
+            <span className="text-purple-400 shrink-0 text-xs font-bold">
+              INFO
+            </span>
             <p className="text-sm text-text-secondary leading-relaxed">
-              This is a testnet deployment. No real funds are required. Points earned on testnet will count towards your mainnet whitelist allocation.
+              This is a testnet deployment. No real funds are required. Points
+              earned on testnet will count towards your mainnet whitelist
+              allocation.
             </p>
           </div>
         </div>
@@ -321,21 +593,35 @@ export default function TestnetPage() {
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-text-primary mb-2">
               Tokenomics
             </h2>
-            <p className="text-text-secondary text-xs">Testnet token distribution</p>
+            <p className="text-text-secondary text-xs">
+              Testnet token distribution
+            </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 mb-6">
             <div className="stat-card">
-              <p className="text-2xl font-heading font-bold text-lavender mb-0.5">&infin;</p>
-              <p className="text-[10px] text-text-muted uppercase tracking-wider">NFT Supply</p>
+              <p className="text-2xl font-heading font-bold text-lavender mb-0.5">
+                &infin;
+              </p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">
+                NFT Supply
+              </p>
             </div>
             <div className="stat-card">
-              <p className="text-2xl font-heading font-bold text-accent-green mb-0.5">&infin;</p>
-              <p className="text-[10px] text-text-muted uppercase tracking-wider">Token Supply</p>
+              <p className="text-2xl font-heading font-bold text-accent-green mb-0.5">
+                &infin;
+              </p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">
+                Token Supply
+              </p>
             </div>
             <div className="stat-card">
-              <p className="text-2xl font-heading font-bold text-accent-cyan mb-0.5">1,000</p>
-              <p className="text-[10px] text-text-muted uppercase tracking-wider">Per NFT</p>
+              <p className="text-2xl font-heading font-bold text-accent-cyan mb-0.5">
+                1,000
+              </p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">
+                Per NFT
+              </p>
             </div>
           </div>
 
@@ -346,8 +632,12 @@ export default function TestnetPage() {
             <div className="space-y-5">
               <div>
                 <div className="flex justify-between text-sm mb-2">
-                  <span className="text-text-secondary">Minter Allocation</span>
-                  <span className="text-lavender font-medium">Unlimited (Testnet)</span>
+                  <span className="text-text-secondary">
+                    Minter Allocation
+                  </span>
+                  <span className="text-lavender font-medium">
+                    Unlimited (Testnet)
+                  </span>
                 </div>
                 <div className="progress-bar">
                   <div className="progress-fill" style={{ width: "100%" }} />
@@ -356,14 +646,17 @@ export default function TestnetPage() {
               <div>
                 <div className="flex justify-between text-sm mb-2">
                   <span className="text-text-secondary">Liquidity Pool</span>
-                  <span className="text-accent-cyan font-medium">56,000 (5.6%)</span>
+                  <span className="text-accent-cyan font-medium">
+                    56,000 (5.6%)
+                  </span>
                 </div>
                 <div className="progress-bar">
                   <div
                     className="h-full rounded-full"
                     style={{
                       width: "5.6%",
-                      background: "linear-gradient(90deg, #22d3ee, #06b6d4)",
+                      background:
+                        "linear-gradient(90deg, #22d3ee, #06b6d4)",
                     }}
                   />
                 </div>
@@ -371,14 +664,17 @@ export default function TestnetPage() {
               <div>
                 <div className="flex justify-between text-sm mb-2">
                   <span className="text-text-secondary">Treasury</span>
-                  <span className="text-accent-gold font-medium">56,000 (5.6%)</span>
+                  <span className="text-accent-gold font-medium">
+                    56,000 (5.6%)
+                  </span>
                 </div>
                 <div className="progress-bar">
                   <div
                     className="h-full rounded-full"
                     style={{
                       width: "5.6%",
-                      background: "linear-gradient(90deg, #fbbf24, #f59e0b)",
+                      background:
+                        "linear-gradient(90deg, #fbbf24, #f59e0b)",
                     }}
                   />
                 </div>
