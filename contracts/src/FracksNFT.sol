@@ -242,12 +242,12 @@ contract FracksNFT is ERC721, ERC721Enumerable, Ownable {
     // Required Overrides
     // =========================================================================
 
-    function _update(address to, address from, uint256 tokenId)
+    function _update(address to, uint256 tokenId, address auth)
         internal
         override(ERC721, ERC721Enumerable)
         returns (address)
     {
-        return super._update(to, from, tokenId);
+        return super._update(to, tokenId, auth);
     }
 
     function _increaseBalance(address account, uint128 value)
