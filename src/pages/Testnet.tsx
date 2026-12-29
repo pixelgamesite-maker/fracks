@@ -314,6 +314,78 @@ export default function TestnetPage() {
             </p>
           </div>
         </div>
+
+        {/* Tokenomics */}
+        <div className="mt-16">
+          <div className="text-center mb-10">
+            <h2 className="font-heading text-xl sm:text-2xl font-bold text-text-primary mb-2">
+              Tokenomics
+            </h2>
+            <p className="text-text-secondary text-xs">Testnet token distribution</p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 mb-6">
+            <div className="stat-card">
+              <p className="text-2xl font-heading font-bold text-lavender mb-0.5">&infin;</p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">NFT Supply</p>
+            </div>
+            <div className="stat-card">
+              <p className="text-2xl font-heading font-bold text-accent-green mb-0.5">&infin;</p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">Token Supply</p>
+            </div>
+            <div className="stat-card">
+              <p className="text-2xl font-heading font-bold text-accent-cyan mb-0.5">1,000</p>
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">Per NFT</p>
+            </div>
+          </div>
+
+          <div className="card">
+            <h3 className="font-heading text-sm font-bold text-text-primary mb-6 text-center uppercase tracking-wider">
+              Distribution
+            </h3>
+            <div className="space-y-5">
+              <div>
+                <div className="flex justify-between text-sm mb-2">
+                  <span className="text-text-secondary">Minter Allocation</span>
+                  <span className="text-lavender font-medium">Unlimited (Testnet)</span>
+                </div>
+                <div className="progress-bar">
+                  <div className="progress-fill" style={{ width: "100%" }} />
+                </div>
+              </div>
+              <div>
+                <div className="flex justify-between text-sm mb-2">
+                  <span className="text-text-secondary">Liquidity Pool</span>
+                  <span className="text-accent-cyan font-medium">56,000 (5.6%)</span>
+                </div>
+                <div className="progress-bar">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: "5.6%",
+                      background: "linear-gradient(90deg, #22d3ee, #06b6d4)",
+                    }}
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="flex justify-between text-sm mb-2">
+                  <span className="text-text-secondary">Treasury</span>
+                  <span className="text-accent-gold font-medium">56,000 (5.6%)</span>
+                </div>
+                <div className="progress-bar">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: "5.6%",
+                      background: "linear-gradient(90deg, #fbbf24, #f59e0b)",
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

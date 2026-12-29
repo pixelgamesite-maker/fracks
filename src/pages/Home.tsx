@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import StatsBar from "../components/StatsBar";
 import WhitelistModal from "../components/WhitelistModal";
 
 export default function Home() {
@@ -10,7 +9,6 @@ export default function Home() {
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative overflow-hidden min-h-[90vh] flex items-center">
-        {/* Banner background */}
         <div className="absolute inset-0">
           <img
             src="/images/banner.jpg"
@@ -25,24 +23,30 @@ export default function Home() {
           <div className="flex justify-center mb-8 animate-fade-in-up">
             <img
               src="/images/logo.png"
-              alt="Fracks"
+              alt="Frack Studio"
               width={80}
               height={80}
               className="rounded-2xl"
             />
           </div>
 
+          <p
+            className="text-sm uppercase tracking-[0.25em] text-purple-300/80 mb-4 font-medium animate-fade-in-up"
+            style={{ animationDelay: "0.05s" }}
+          >
+            Introducing
+          </p>
           <h1
             className="font-heading text-5xl sm:text-7xl font-bold text-white mb-5 tracking-tight animate-fade-in-up"
             style={{ animationDelay: "0.1s" }}
           >
-            Fracks
+            Frack Studio
           </h1>
           <p
-            className="text-lg sm:text-xl text-purple-200 mb-4 font-medium animate-fade-in-up"
+            className="text-lg sm:text-xl text-purple-200 max-w-2xl mx-auto leading-relaxed animate-fade-in-up"
             style={{ animationDelay: "0.2s" }}
           >
-            Mint. Burn. Activate. Earn.
+            Art &amp; Tech studio building on Ink Chain
           </p>
           <div
             className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-10 animate-fade-in-up"
@@ -60,195 +64,179 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20">
-        <StatsBar />
-      </section>
-
-      {/* How It Works */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
+      {/* About Section */}
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
         <div className="text-center mb-14">
           <h2 className="font-heading text-2xl sm:text-3xl font-bold text-text-primary mb-3">
-            How It Works
+            The Studio
           </h2>
-          <p className="text-text-secondary text-sm">Four steps to start earning</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {[
-            {
-              step: "01",
-              title: "Mint",
-              desc: "Mint your Fracks NFT and receive 1,000 $FRACKS tokens automatically.",
-              color: "text-purple-400",
-            },
-            {
-              step: "02",
-              title: "Burn",
-              desc: "Burn your 1,000 tokens in the Forge to activate your NFT.",
-              color: "text-sunset-pink",
-            },
-            {
-              step: "03",
-              title: "Activate",
-              desc: "Your NFT is now permanently activated and begins earning reward points.",
-              color: "text-accent-cyan",
-            },
-            {
-              step: "04",
-              title: "Earn",
-              desc: "Accumulate points, climb the leaderboard, and unlock rewards.",
-              color: "text-accent-gold",
-            },
-          ].map((item) => (
-            <div key={item.step} className="card group">
-              <div className={`text-xs font-heading font-bold ${item.color} mb-3 opacity-60`}>
-                {item.step}
-              </div>
-              <h3 className={`font-heading text-lg font-bold ${item.color} mb-2`}>
-                {item.title}
-              </h3>
-              <p className="text-sm text-text-secondary leading-relaxed">
-                {item.desc}
-              </p>
-            </div>
-          ))}
+        <div className="space-y-6 text-text-secondary text-base leading-relaxed">
+          <p>
+            Frack Studio is an Art &amp; Tech studio building on Ink Chain, focused on bridging
+            the gap between art and technology by creating meaningful use cases for digital art
+            and delivering real value to holders.
+          </p>
+          <p>
+            The studio aims to redefine how art exists in Web3 — moving beyond collectibles by
+            giving artwork purpose, functionality, and a place within a broader ecosystem.
+          </p>
         </div>
       </section>
 
-      {/* Tokenomics */}
+      {/* First Product */}
       <section className="bg-bg-secondary/50 py-20 sm:py-28 border-y border-border-subtle">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-14">
+            <p className="text-xs uppercase tracking-[0.2em] text-purple-400/80 mb-3 font-medium">
+              First Product
+            </p>
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-text-primary mb-3">
-              Tokenomics
+              Fracks
             </h2>
-            <p className="text-text-secondary text-sm">Testnet token distribution</p>
+            <p className="text-text-secondary text-sm">Launching soon</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
-            <div className="stat-card">
-              <p className="text-3xl font-heading font-bold text-lavender mb-1">&infin;</p>
-              <p className="text-xs text-text-muted uppercase tracking-wider">NFT Supply</p>
-            </div>
-            <div className="stat-card">
-              <p className="text-3xl font-heading font-bold text-accent-green mb-1">&infin;</p>
-              <p className="text-xs text-text-muted uppercase tracking-wider">Token Supply</p>
-            </div>
-            <div className="stat-card">
-              <p className="text-3xl font-heading font-bold text-accent-cyan mb-1">1,000</p>
-              <p className="text-xs text-text-muted uppercase tracking-wider">Tokens per NFT</p>
-            </div>
+          <div className="space-y-6 text-text-secondary text-base leading-relaxed mb-14">
+            <p>
+              Fracks is a collection of NFTs with a built-in token economy. Each mint gives holders
+              1,000 $FRACKS tokens and an NFT that starts inactive. Holders choose what to do next:
+              burn the tokens to activate their NFT and begin earning reward points, or trade them freely.
+            </p>
+            <p>
+              The catch — if you sell your tokens before activating, your NFT is automatically
+              burned. No warnings, no takebacks. But once activated, your NFT is permanent,
+              tradable, and carries its earned points with it to the next owner.
+            </p>
           </div>
 
-          <div className="card">
-            <h3 className="font-heading text-sm font-bold text-text-primary mb-6 text-center uppercase tracking-wider">
-              Distribution
+          {/* Mechanics */}
+          <div className="mb-14">
+            <h3 className="font-heading text-lg font-bold text-text-primary mb-6 text-center">
+              How It Works
             </h3>
-            <div className="space-y-5">
-              <div>
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="text-text-secondary">Minter Allocation</span>
-                  <span className="text-lavender font-medium">Unlimited (Testnet)</span>
-                </div>
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: "100%" }} />
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="text-text-secondary">Liquidity Pool</span>
-                  <span className="text-accent-cyan font-medium">56,000 (5.6%)</span>
-                </div>
-                <div className="progress-bar">
-                  <div
-                    className="h-full rounded-full"
-                    style={{
-                      width: "5.6%",
-                      background: "linear-gradient(90deg, #22d3ee, #06b6d4)",
-                    }}
-                  />
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="text-text-secondary">Treasury</span>
-                  <span className="text-accent-gold font-medium">56,000 (5.6%)</span>
-                </div>
-                <div className="progress-bar">
-                  <div
-                    className="h-full rounded-full"
-                    style={{
-                      width: "5.6%",
-                      background: "linear-gradient(90deg, #fbbf24, #f59e0b)",
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Rules Section */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-        <div className="text-center mb-14">
-          <h2 className="font-heading text-2xl sm:text-3xl font-bold text-text-primary mb-3">
-            The Rules
-          </h2>
-          <p className="text-text-secondary text-sm">How the token-NFT binding works</p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {[
-            {
-              icon: "\u2713",
-              title: "Sell Unactivated NFT",
-              desc: "NFT and its 1,000 tokens move together to the new owner.",
-              accent: "border-accent-green",
-              iconColor: "text-accent-green bg-accent-green/10",
-            },
-            {
-              icon: "\u2715",
-              title: "Sell Your Tokens",
-              desc: "Your unactivated NFT is automatically burned. No takebacks.",
-              accent: "border-accent-red",
-              iconColor: "text-accent-red bg-accent-red/10",
-            },
-            {
-              icon: "\u26A1",
-              title: "Burn 1,000 Tokens",
-              desc: "Your NFT becomes permanently activated and starts earning points.",
-              accent: "border-accent-gold",
-              iconColor: "text-accent-gold bg-accent-gold/10",
-            },
-            {
-              icon: "\u2192",
-              title: "Sell Activated NFT",
-              desc: "Activation status and all earned points transfer to the new owner.",
-              accent: "border-accent-cyan",
-              iconColor: "text-accent-cyan bg-accent-cyan/10",
-            },
-          ].map((rule) => (
-            <div
-              key={rule.title}
-              className={`card border-l-2 ${rule.accent}`}
-            >
-              <div className="flex items-start gap-4">
-                <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-sm ${rule.iconColor}`}>
-                  {rule.icon}
-                </div>
-                <div>
-                  <h3 className="font-heading text-sm font-bold text-text-primary mb-1.5">
-                    {rule.title}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                {
+                  step: "01",
+                  title: "Mint",
+                  desc: "Mint a Fracks NFT. You receive the NFT and 1,000 $FRACKS tokens in one transaction.",
+                  color: "text-purple-400",
+                },
+                {
+                  step: "02",
+                  title: "Decide",
+                  desc: "Keep your tokens and trade freely, or burn them to activate your NFT. The choice is yours.",
+                  color: "text-sunset-pink",
+                },
+                {
+                  step: "03",
+                  title: "Activate",
+                  desc: "Burn 1,000 $FRACKS to permanently activate your NFT. It begins earning reward points immediately.",
+                  color: "text-accent-cyan",
+                },
+                {
+                  step: "04",
+                  title: "Earn",
+                  desc: "Activated NFTs accumulate points over time. Points determine your allocation for future drops and rewards.",
+                  color: "text-accent-gold",
+                },
+              ].map((item) => (
+                <div key={item.step} className="card group">
+                  <div className={`text-xs font-heading font-bold ${item.color} mb-3 opacity-60`}>
+                    {item.step}
+                  </div>
+                  <h3 className={`font-heading text-lg font-bold ${item.color} mb-2`}>
+                    {item.title}
                   </h3>
                   <p className="text-sm text-text-secondary leading-relaxed">
-                    {rule.desc}
+                    {item.desc}
                   </p>
                 </div>
-              </div>
+              ))}
             </div>
-          ))}
+          </div>
+
+          {/* The Rules */}
+          <div>
+            <h3 className="font-heading text-lg font-bold text-text-primary mb-6 text-center">
+              The Rules
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                {
+                  icon: "\u2713",
+                  title: "Sell Unactivated NFT",
+                  desc: "NFT and its 1,000 tokens move together to the new owner.",
+                  accent: "border-accent-green",
+                  iconColor: "text-accent-green bg-accent-green/10",
+                },
+                {
+                  icon: "\u2715",
+                  title: "Sell Your Tokens",
+                  desc: "Your unactivated NFT is automatically burned. No takebacks.",
+                  accent: "border-accent-red",
+                  iconColor: "text-accent-red bg-accent-red/10",
+                },
+                {
+                  icon: "\u26A1",
+                  title: "Burn 1,000 Tokens",
+                  desc: "Your NFT becomes permanently activated and starts earning points.",
+                  accent: "border-accent-gold",
+                  iconColor: "text-accent-gold bg-accent-gold/10",
+                },
+                {
+                  icon: "\u2192",
+                  title: "Sell Activated NFT",
+                  desc: "Activation status and all earned points transfer to the new owner.",
+                  accent: "border-accent-cyan",
+                  iconColor: "text-accent-cyan bg-accent-cyan/10",
+                },
+              ].map((rule) => (
+                <div
+                  key={rule.title}
+                  className={`card border-l-2 ${rule.accent}`}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-sm ${rule.iconColor}`}>
+                      {rule.icon}
+                    </div>
+                    <div>
+                      <h3 className="font-heading text-sm font-bold text-text-primary mb-1.5">
+                        {rule.title}
+                      </h3>
+                      <p className="text-sm text-text-secondary leading-relaxed">
+                        {rule.desc}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
+        <h2 className="font-heading text-2xl sm:text-3xl font-bold text-text-primary mb-4">
+          Join the Waitlist
+        </h2>
+        <p className="text-text-secondary text-sm mb-8 max-w-md mx-auto">
+          Testnet points will count towards your mainnet whitelist allocation
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link to="/testnet">
+            <button className="btn btn-primary text-base px-8 py-3.5">
+              Try on Testnet
+            </button>
+          </Link>
+          <button onClick={() => setWlOpen(true)} className="btn btn-secondary text-base px-8 py-3.5">
+            Get on the List
+          </button>
         </div>
       </section>
 
