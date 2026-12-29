@@ -27,7 +27,7 @@ export default function TestnetPage() {
   const { openConnectModal } = useConnectModal();
 
   const [quantity, setQuantity] = useState(1);
-  const [mintCount, setMintCount] = useState(0);
+  const [showMintSuccess, setShowMintSuccess] = useState(false);
   const [selectedNFT, setSelectedNFT] = useState<NFTData | null>(null);
 
   const maxMint = 50;
@@ -100,6 +100,7 @@ export default function TestnetPage() {
     writeContract: writeMint,
     data: mintHash,
     isPending: isMintPending,
+    error: mintError,
     reset: resetMint,
   } = useWriteContract();
 
@@ -107,43 +108,45 @@ export default function TestnetPage() {
     writeContract: writeApprove,
     data: approveHash,
     isPending: isApprovePending,
+    error: approveError,
+    reset: resetApprove,
   } = useWriteContract();
 
   const {
     writeContract: writeActivate,
     data: activateHash,
     isPending: isActivatePending,
+    error: activateError,
+    reset: resetActivate,
   } = useWriteContract();
 
   const {
     writeContract: writeClaim,
     data: claimHash,
     isPending: isClaimPending,
+    error: claimError,
+    reset: resetClaim,
   } = useWriteContract();
 
   // --- Wait for tx receipts ---
 
-  const { isSuccess: mintConfirmed } = useWaitForTransactionReceipt({
-    hash: mintHash,
-  });
+  const { isLoading: mintConfirming, isSuccess: mintConfirmed } =
+    useWaitForTransactionReceipt({ hash: mintHash });
 
-  const { isSuccess: approveConfirmed } = useWaitForTransactionReceipt({
-    hash: approveHash,
-  });
+  const { isLoading: approveConfirming, isSuccess: approveConfirmed } =
+    useWaitForTransactionReceipt({ hash: approveHash });
 
-  const { isSuccess: activateConfirmed } = useWaitForTransactionReceipt({
-    hash: activateHash,
-  });
+  const { isLoading: activateConfirming, isSuccess: activateConfirmed } =
+    useWaitForTransactionReceipt({ hash: activateHash });
 
-  const { isSuccess: claimConfirmed } = useWaitForTransactionReceipt({
-    hash: claimHash,
-  });
+  const { isLoading: claimConfirming, isSuccess: claimConfirmed } =
+    useWaitForTransactionReceipt({ hash: claimHash });
 
   // --- Effects: refetch on confirmations ---
 
   useEffect(() => {
     if (mintConfirmed) {
-      setMintCount((c) => c + 1);
+      setShowMintSuccess(true);
       refetchSupply();
       refetchTokenBalance();
       refetchNFTs();
@@ -178,7 +181,7 @@ export default function TestnetPage() {
       openConnectModal?.();
       return;
     }
-    setMintCount(0);
+    resetMint();
     writeMint({
       address: CONTRACTS.nft as `0x${string}`,
       abi: FRACKS_NFT_ABI,
@@ -192,6 +195,7 @@ export default function TestnetPage() {
     allowance !== undefined && (allowance as bigint) < activationCost;
 
   const handleApprove = () => {
+    resetApprove();
     writeApprove({
       address: CONTRACTS.token as `0x${string}`,
       abi: FRACKS_TOKEN_ABI,
@@ -202,6 +206,7 @@ export default function TestnetPage() {
 
   const handleActivate = () => {
     if (!selectedNFT) return;
+    resetActivate();
     writeActivate({
       address: CONTRACTS.forge as `0x${string}`,
       abi: FRACKS_FORGE_ABI,
@@ -211,6 +216,7 @@ export default function TestnetPage() {
   };
 
   const handleClaim = (tokenId: bigint) => {
+    resetClaim();
     writeClaim({
       address: CONTRACTS.forge as `0x${string}`,
       abi: FRACKS_FORGE_ABI,
@@ -227,8 +233,6 @@ export default function TestnetPage() {
       : s === 2
       ? "bg-red-500/15 text-red-400"
       : "bg-bg-secondary text-text-muted";
-
-  const showMintSuccess = mintConfirmed && mintCount > 0;
 
   return (
     <div className="min-h-screen pt-24 pb-16">
@@ -268,7 +272,10 @@ export default function TestnetPage() {
                   +{(quantity * 1000).toLocaleString()} $FRACKS received
                 </p>
                 <button
-                  onClick={() => resetMint()}
+                  onClick={() => {
+                    resetMint();
+                    setShowMintSuccess(false);
+                  }}
                   className="w-full btn btn-primary py-3"
                 >
                   Mint Another
@@ -317,19 +324,27 @@ export default function TestnetPage() {
 
                 <button
                   onClick={handleMint}
-                  disabled={isMintPending || (mintActive !== undefined && !(mintActive as boolean))}
+                  disabled={isMintPending || mintConfirming || (mintActive !== undefined && !(mintActive as boolean))}
                   className={`w-full btn py-4 text-base ${
-                    isMintPending ? "btn-secondary" : "btn-primary"
+                    isMintPending || mintConfirming ? "btn-secondary" : "btn-primary"
                   }`}
                 >
                   {!isConnected
                     ? "Connect Wallet to Mint"
                     : isMintPending
                     ? "Confirm in Wallet..."
+                    : mintConfirming
+                    ? "Minting..."
                     : mintActive === false
                     ? "Minting Paused"
                     : `Mint ${quantity} NFT${quantity > 1 ? "s" : ""}`}
                 </button>
+
+                {mintError && (
+                  <p className="text-xs text-red-400 mt-3 text-center">
+                    {(mintError as any).shortMessage ?? "Transaction failed. Try again."}
+                  </p>
+                )}
               </>
             )}
           </div>
