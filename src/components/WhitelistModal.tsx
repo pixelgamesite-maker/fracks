@@ -242,7 +242,7 @@ export default function WhitelistModal({ open, onClose }: Props) {
 
   /* ── Referral helpers ───────────────────────────────────────────────── */
 
-  const referralLink = `${SITE_DOMAIN}/?ref=${refCode}`;
+  const referralLink = `${SITE_DOMAIN}/whitelist?ref=${refCode}`;
 
   const copyLink = useCallback(() => {
     navigator.clipboard.writeText(referralLink).then(() => {
