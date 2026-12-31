@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import {
   useAccount,
   useReadContract,
+  useReadContracts,
   useWriteContract,
   useWaitForTransactionReceipt,
 } from "wagmi";
@@ -13,6 +14,16 @@ import {
   FRACKS_TOKEN_ABI,
   FRACKS_FORGE_ABI,
 } from "../lib/contracts";
+
+/** Current unix time in seconds, re-rendering every `intervalMs` for live counters. */
+function useNow(intervalMs = 1000): number {
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const id = setInterval(() => setNow(Math.floor(Date.now() / 1000)), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
 
 interface NFTData {
   tokenId: bigint;
@@ -94,6 +105,49 @@ export default function TestnetPage() {
       query: { enabled: !!selectedNFT && selectedNFT.status === 1 },
     });
 
+  // --- Live points counter (mirrors the contract: pointsPerDay accrual) ---
+  const now = useNow(1000);
+
+  // Base accrual rate (owner-adjustable on-chain, so read it live).
+  const { data: pointsPerDay } = useReadContract({
+    address: CONTRACTS.forge as `0x${string}`,
+    abi: FRACKS_FORGE_ABI,
+    functionName: "pointsPerDay",
+  });
+
+  // The per-NFT accrual clock: lastClaimTime, batched for every active NFT.
+  const activeTokenIds = userNFTs
+    .filter((n) => n.status === 1)
+    .map((n) => n.tokenId);
+
+  const { data: lastClaims, refetch: refetchLastClaims } = useReadContracts({
+    contracts: activeTokenIds.map((tokenId) => ({
+      address: CONTRACTS.forge as `0x${string}`,
+      abi: FRACKS_FORGE_ABI,
+      functionName: "lastClaimTime" as const,
+      args: [tokenId] as const,
+    })),
+    query: { enabled: activeTokenIds.length > 0 },
+  });
+
+  const lastClaimMap: Record<number, bigint> = {};
+  activeTokenIds.forEach((tokenId, i) => {
+    const r = lastClaims?.[i];
+    if (r && r.status === "success") {
+      lastClaimMap[Number(tokenId)] = r.result as bigint;
+    }
+  });
+
+  // Live total points for one NFT: stored points + accrual since last claim.
+  const livePoints = (nft: NFTData): number => {
+    const base = Number(nft.points);
+    const last = lastClaimMap[Number(nft.tokenId)];
+    if (nft.status !== 1 || last === undefined || last === 0n) return base;
+    const rate = Number(pointsPerDay ?? 10n); // points per day
+    const elapsed = Math.max(0, now - Number(last));
+    return base + (rate * elapsed) / 86_400;
+  };
+
   // --- Write contract calls ---
 
   const {
@@ -171,6 +225,7 @@ export default function TestnetPage() {
     if (claimConfirmed) {
       refetchNFTs();
       refetchPendingPoints();
+      refetchLastClaims();
     }
   }, [claimConfirmed]);
 
@@ -467,8 +522,13 @@ export default function TestnetPage() {
                           <div className="flex gap-4 text-xs text-text-muted">
                             <span>
                               Points:{" "}
-                              <span className="text-lavender">
-                                {Number(nft.points).toLocaleString()}
+                              <span className="text-lavender tabular-nums">
+                                {nft.status === 1
+                                  ? livePoints(nft).toLocaleString(undefined, {
+                                      minimumFractionDigits: 4,
+                                      maximumFractionDigits: 4,
+                                    })
+                                  : Number(nft.points).toLocaleString()}
                               </span>
                             </span>
                           </div>

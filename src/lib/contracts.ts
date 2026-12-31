@@ -125,6 +125,20 @@ export const FRACKS_FORGE_ABI = [
     outputs: [{ type: "uint256" }],
   },
   {
+    name: "pointsPerDay",
+    type: "function",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    name: "lastClaimTime",
+    type: "function",
+    stateMutability: "view",
+    inputs: [{ name: "tokenId", type: "uint256" }],
+    outputs: [{ type: "uint256" }],
+  },
+  {
     name: "ACTIVATION_COST",
     type: "function",
     stateMutability: "view",
