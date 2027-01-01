@@ -329,6 +329,27 @@ export default function TestnetPage() {
     });
   };
 
+  const handleClaimAll = () => {
+    const ids = userNFTs.filter((n) => n.status === 1).map((n) => n.tokenId);
+    if (ids.length === 0) return;
+    resetClaim();
+    if (ids.length === 1) {
+      writeClaim({
+        address: CONTRACTS.forge as `0x${string}`,
+        abi: FRACKS_FORGE_ABI,
+        functionName: "claimPoints",
+        args: [ids[0]],
+      });
+    } else {
+      writeClaim({
+        address: CONTRACTS.forge as `0x${string}`,
+        abi: FRACKS_FORGE_ABI,
+        functionName: "batchClaimPoints",
+        args: [ids],
+      });
+    }
+  };
+
   // --- Mint limit ---
   const owned = userNFTs.length;
   const mintableLeft = Math.max(0, maxPerWallet - owned);
@@ -636,9 +657,20 @@ export default function TestnetPage() {
         {/* REWARDS SECTION — activated NFTs earning Rewards */}
         {isConnected && activatedNFTs.length > 0 && (
           <div className="mb-10">
-            <h2 className="font-heading text-sm font-bold text-text-muted uppercase tracking-wider mb-4">
-              Rewards
-            </h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-heading text-sm font-bold text-text-muted uppercase tracking-wider">
+                Rewards
+              </h2>
+              {activatedNFTs.length > 0 && (
+                <button
+                  onClick={handleClaimAll}
+                  disabled={isClaimPending || claimConfirming}
+                  className="btn btn-primary text-xs px-4 py-1.5"
+                >
+                  {isClaimPending ? "Claiming..." : claimConfirming ? "Confirming..." : "Claim All"}
+                </button>
+              )}
+            </div>
 
             <div className="space-y-3">
               {activatedNFTs.map((nft) => {
