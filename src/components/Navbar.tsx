@@ -34,6 +34,9 @@ export default function Navbar() {
             <Link to="/" className="btn-ghost rounded-lg text-sm">Home</Link>
             <Link to="/testnet" className="btn-ghost rounded-lg text-sm">Testnet</Link>
             <Link to="/leaderboard" className="btn-ghost rounded-lg text-sm">Leaderboard</Link>
+            {isConnected && (
+              <Link to="/profile" className="btn-ghost rounded-lg text-sm">Profile</Link>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -68,6 +71,9 @@ export default function Navbar() {
               <Link to="/" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">Home</Link>
               <Link to="/testnet" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">Testnet</Link>
               <Link to="/leaderboard" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">Leaderboard</Link>
+              {isConnected && (
+                <Link to="/profile" onClick={() => setMobileOpen(false)} className="btn-ghost rounded-lg text-sm py-3">Profile</Link>
+              )}
             </div>
           </div>
         )}

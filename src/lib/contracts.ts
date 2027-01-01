@@ -56,6 +56,38 @@ export const FRACKS_NFT_ABI = [
     inputs: [],
     outputs: [{ type: "bool" }],
   },
+  {
+    name: "tokenByIndex",
+    type: "function",
+    stateMutability: "view",
+    inputs: [{ name: "index", type: "uint256" }],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    name: "ownerOf",
+    type: "function",
+    stateMutability: "view",
+    inputs: [{ name: "tokenId", type: "uint256" }],
+    outputs: [{ type: "address" }],
+  },
+  {
+    name: "getNFTData",
+    type: "function",
+    stateMutability: "view",
+    inputs: [{ name: "tokenId", type: "uint256" }],
+    outputs: [
+      {
+        name: "",
+        type: "tuple",
+        components: [
+          { name: "status", type: "uint8" },
+          { name: "points", type: "uint256" },
+          { name: "activatedAt", type: "uint256" },
+          { name: "mintedAt", type: "uint256" },
+        ],
+      },
+    ],
+  },
 ] as const;
 
 export const FRACKS_TOKEN_ABI = [
@@ -144,5 +176,18 @@ export const FRACKS_FORGE_ABI = [
     stateMutability: "view",
     inputs: [],
     outputs: [{ type: "uint256" }],
+  },
+  {
+    name: "getStats",
+    type: "function",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [
+      { name: "_totalActivations", type: "uint256" },
+      { name: "_totalTokensBurned", type: "uint256" },
+      { name: "_totalPointsDistributed", type: "uint256" },
+      { name: "_pointsPerDay", type: "uint256" },
+      { name: "_pointsActive", type: "bool" },
+    ],
   },
 ] as const;

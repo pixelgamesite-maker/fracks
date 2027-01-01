@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 
 /* ── Supabase ─────────────────────────────────────────────────────────── */
@@ -50,7 +50,6 @@ function getStoredReferral(): string {
 }
 
 const STORAGE_KEY = "fracks_wl_submitted";
-const SITE_DOMAIN = typeof window !== "undefined" ? window.location.origin : "";
 const X_HANDLE = "FrackStudio";
 const X_URL = `https://x.com/${X_HANDLE}`;
 
@@ -94,8 +93,6 @@ export default function WhitelistModal({ open, onClose }: Props) {
 
   // Post-submit
   const [refCode, setRefCode] = useState("");
-  const [frensCount, setFrensCount] = useState(0);
-  const [copied, setCopied] = useState(false);
 
   // Capture referral code from URL on mount
   useEffect(() => { captureReferral(); }, []);
@@ -115,18 +112,6 @@ export default function WhitelistModal({ open, onClose }: Props) {
     } catch { /* ok */ }
   }, []);
 
-  // Fetch frens count when submitted
-  useEffect(() => {
-    if (!submitted || !refCode) return;
-    const supabase = getSupabase();
-    supabase
-      .from("fracks")
-      .select("id", { count: "exact", head: true })
-      .eq("referred_by", refCode)
-      .then(({ count }) => {
-        if (typeof count === "number") setFrensCount(count);
-      });
-  }, [submitted, refCode]);
 
   // Lock body scroll when modal is open
   useEffect(() => {
@@ -240,23 +225,6 @@ export default function WhitelistModal({ open, onClose }: Props) {
     setSubmitting(false);
   };
 
-  /* ── Referral helpers ───────────────────────────────────────────────── */
-
-  const referralLink = `${SITE_DOMAIN}/whitelist?ref=${refCode}`;
-
-  const copyLink = useCallback(() => {
-    navigator.clipboard.writeText(referralLink).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }, [referralLink]);
-
-  const shareOnX = () => {
-    const text = encodeURIComponent(
-      `I just applied for the @${X_HANDLE} whitelist. Join me and let's earn together\n\n${referralLink}`
-    );
-    window.open(`https://x.com/intent/tweet?text=${text}`, "_blank");
-  };
 
   /* ── UI helpers ─────────────────────────────────────────────────────── */
 
@@ -320,7 +288,7 @@ export default function WhitelistModal({ open, onClose }: Props) {
           </div>
 
           {submitted ? (
-            /* ── Post-submit: referral screen ─────────────────────────── */
+            /* ── Post-submit: success screen ──────────────────────────── */
             <div className="space-y-6">
               <div className="text-center">
                 <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-accent-green/10 border border-accent-green/20 flex items-center justify-center">
@@ -330,43 +298,16 @@ export default function WhitelistModal({ open, onClose }: Props) {
                   Application Submitted
                 </h3>
                 <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
-                  Refer frens to boost your allocation
+                  You're on the list. Head to the Testnet to start earning points for your mainnet allocation.
                 </p>
               </div>
 
-              {/* Referral link */}
-              <div className="card">
-                <label className="block text-xs text-text-muted mb-2 uppercase tracking-wider">
-                  Your referral link
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    readOnly
-                    value={referralLink}
-                    className="flex-1 bg-bg-primary/50 border border-border-subtle rounded-xl px-4 py-2.5 text-sm text-text-primary font-mono truncate"
-                  />
-                  <button
-                    onClick={copyLink}
-                    className="btn btn-ghost text-xs py-2.5 px-4 shrink-0"
-                  >
-                    {copied ? "Copied" : "Copy"}
-                  </button>
-                </div>
-              </div>
-
-              {/* Share + count */}
-              <div className="flex gap-3">
-                <button onClick={shareOnX} className="btn btn-primary flex-1 text-sm py-3">
-                  Share on X
-                </button>
-                <div className="card flex items-center justify-center px-6 shrink-0">
-                  <div className="text-center">
-                    <p className="text-xl font-heading font-bold text-lavender">{frensCount}</p>
-                    <p className="text-[10px] text-text-muted uppercase tracking-wider">Frens referred</p>
-                  </div>
-                </div>
-              </div>
+              <button
+                onClick={onClose}
+                className="w-full btn btn-primary text-base py-3.5"
+              >
+                Done
+              </button>
             </div>
           ) : (
             /* ── The five-step form ───────────────────────────────────── */

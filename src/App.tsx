@@ -10,6 +10,7 @@ import Home from "./pages/Home";
 import Testnet from "./pages/Testnet";
 import Leaderboard from "./pages/Leaderboard";
 import Whitelist from "./pages/Whitelist";
+import Profile from "./pages/Profile";
 import { useState } from "react";
 
 // Themed to match the Fracks palette (purple/lavender on ink surfaces).
@@ -37,6 +38,7 @@ export default function App() {
               <Route path="/testnet" element={<Testnet />} />
               <Route path="/leaderboard" element={<Leaderboard />} />
               <Route path="/whitelist" element={<Whitelist />} />
+              <Route path="/profile" element={<Profile />} />
             </Routes>
           </main>
           <Footer />

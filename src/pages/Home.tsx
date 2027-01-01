@@ -9,14 +9,50 @@ export default function Home() {
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative overflow-hidden min-h-[90vh] flex items-center">
+        {/* Animated banner styles */}
+        <style>{`
+          @keyframes kenBurns {
+            0%   { transform: scale(1.0) translate(0, 0); }
+            25%  { transform: scale(1.08) translate(-1%, -0.5%); }
+            50%  { transform: scale(1.12) translate(0.5%, -1%); }
+            75%  { transform: scale(1.06) translate(-0.5%, 0.5%); }
+            100% { transform: scale(1.0) translate(0, 0); }
+          }
+          @keyframes floatOrb {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
+            50%      { transform: translateY(-30px) scale(1.1); opacity: 0.6; }
+          }
+          @keyframes shimmer {
+            0%   { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+          }
+          .hero-banner { animation: kenBurns 25s ease-in-out infinite; will-change: transform; }
+          .orb { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
+          .orb-1 { width: 300px; height: 300px; background: rgba(139, 92, 246, 0.15); top: 10%; left: -5%; animation: floatOrb 8s ease-in-out infinite; }
+          .orb-2 { width: 200px; height: 200px; background: rgba(236, 72, 153, 0.12); bottom: 20%; right: -3%; animation: floatOrb 10s ease-in-out infinite 2s; }
+          .orb-3 { width: 250px; height: 250px; background: rgba(34, 211, 238, 0.1); top: 50%; left: 40%; animation: floatOrb 12s ease-in-out infinite 4s; }
+          .hero-shimmer {
+            position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.04) 25%, rgba(255,255,255,0.03) 50%, rgba(139,92,246,0.04) 75%, transparent 100%);
+            background-size: 200% 100%;
+            animation: shimmer 8s linear infinite;
+          }
+        `}</style>
+
         <div className="absolute inset-0">
           <img
             src="/images/banner.jpg"
             alt="Fracks Banner"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover hero-banner"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-bg-primary/40 via-bg-primary/20 to-bg-primary" />
           <div className="absolute inset-0 bg-gradient-to-t from-bg-primary via-transparent to-transparent" />
+          {/* Floating orbs */}
+          <div className="orb orb-1" />
+          <div className="orb orb-2" />
+          <div className="orb orb-3" />
+          {/* Shimmer overlay */}
+          <div className="hero-shimmer" />
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-32 text-center">
