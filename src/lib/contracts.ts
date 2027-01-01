@@ -1,10 +1,10 @@
 // Deployed contract addresses on Ink Sepolia (Chain ID: 763373)
-// Deployed: 2026-12-29, Block: 69532929
+// Redeployed: 2027-01-01, Block: 69810652 (MAX_PER_WALLET = 3 enforced on-chain)
 
 export const CONTRACTS = {
-  token: "0x0f737DC34fA7C9294daB8CB22DF877213A78Ad29" as const,
-  nft: "0xc90A49e9617F3cc2a3748A2465BD3c02aeB5A536" as const,
-  forge: "0x2Bb4f3C2CC128a5D71446D01198F40b8C28EB0EB" as const,
+  token: "0x367B51eF61e61e2972cBacE138E9Bd8bdc7e4e9e" as const,
+  nft: "0x6aA6D5AAf87Df7387CffeC5B326E8b4424031915" as const,
+  forge: "0xAAAF2DAeE6a3a1c7e949550759B5ba9e0188f90E" as const,
 } as const;
 
 // ABIs (minimal interfaces for frontend interaction)
