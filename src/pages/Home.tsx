@@ -267,9 +267,9 @@ export default function Home() {
               Try on Testnet
             </button>
           </Link>
-          <button onClick={() => setWlOpen(true)} className="btn btn-secondary text-base px-8 py-3.5">
+          <Link to="/whitelist" className="btn btn-secondary text-base px-8 py-3.5">
             Get on the List
-          </button>
+          </Link>
         </div>
       </section>
 
