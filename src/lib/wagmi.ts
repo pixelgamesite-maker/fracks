@@ -1,4 +1,13 @@
 import { getDefaultConfig } from "@rainbow-me/rainbowkit";
+import {
+  metaMaskWallet,
+  rainbowWallet,
+  rabbyWallet,
+  zerionWallet,
+  coinbaseWallet,
+  walletConnectWallet,
+  injectedWallet,
+} from "@rainbow-me/rainbowkit/wallets";
 import { defineChain } from "viem";
 
 // Ink Sepolia Testnet
@@ -68,5 +77,22 @@ export const config = getDefaultConfig({
   // rather than throwing.
   projectId: projectId || "fracks-dev",
   chains: [inkSepolia],
+  // Explicit wallet list so Rainbow, Rabby and Zerion always appear (Rabby and
+  // Zerion aren't in RainbowKit's default set). injectedWallet catches any
+  // other browser-extension wallet.
+  wallets: [
+    {
+      groupName: "Recommended",
+      wallets: [
+        metaMaskWallet,
+        rainbowWallet,
+        rabbyWallet,
+        zerionWallet,
+        coinbaseWallet,
+        walletConnectWallet,
+        injectedWallet,
+      ],
+    },
+  ],
   ssr: false,
 });
