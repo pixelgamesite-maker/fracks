@@ -35,7 +35,7 @@ contract FracksNFT is ERC721, ERC721Enumerable, Ownable {
     }
 
     uint256 public constant MAX_SUPPLY = type(uint256).max; // Unlimited for testnet (888 on mainnet)
-    uint256 public constant MAX_PER_WALLET = type(uint256).max; // Unlimited for testnet (5 on mainnet)
+    uint256 public constant MAX_PER_WALLET = 3; // 3 per wallet on testnet and mainnet
     uint256 public constant TOKENS_PER_NFT = 1_000 * 1e18;
 
     address public tokenContract;

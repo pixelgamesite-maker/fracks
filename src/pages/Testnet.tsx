@@ -1,4 +1,12 @@
 import { useState, useEffect } from "react";
+
+const SAMPLE_IMAGES = [
+  "/images/sample-1.jpg",
+  "/images/sample-2.jpg",
+  "/images/sample-3.jpg",
+  "/images/sample-4.jpg",
+  "/images/sample-5.jpg",
+];
 import {
   useAccount,
   useReadContract,
@@ -38,6 +46,15 @@ export default function TestnetPage() {
   const { openConnectModal } = useConnectModal();
 
   const [quantity, setQuantity] = useState(1);
+  const [showcaseIdx, setShowcaseIdx] = useState(0);
+
+  // Auto-rotate showcase images
+  useEffect(() => {
+    const id = setInterval(() => {
+      setShowcaseIdx((prev) => (prev + 1) % SAMPLE_IMAGES.length);
+    }, 3000);
+    return () => clearInterval(id);
+  }, []);
   const [showMintSuccess, setShowMintSuccess] = useState(false);
   const [selectedNFT, setSelectedNFT] = useState<NFTData | null>(null);
 
@@ -323,6 +340,30 @@ export default function TestnetPage() {
             Mint
           </h2>
 
+          {/* NFT Showcase */}
+          <div className="relative w-full aspect-square max-w-xs mx-auto mb-6 rounded-2xl overflow-hidden border border-border-card">
+            {SAMPLE_IMAGES.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt={`Fracks sample ${i + 1}`}
+                className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+                style={{ opacity: i === showcaseIdx ? 1 : 0 }}
+              />
+            ))}
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+              {SAMPLE_IMAGES.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setShowcaseIdx(i)}
+                  className={`w-2 h-2 rounded-full transition-all ${
+                    i === showcaseIdx ? "bg-white scale-110" : "bg-white/40"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
           <div className="card glow-purple">
             {showMintSuccess ? (
               <div className="text-center py-6">
@@ -491,19 +532,19 @@ export default function TestnetPage() {
                     >
                       <div className="flex items-center gap-4">
                         <div
-                          className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                          className={`w-12 h-12 rounded-xl overflow-hidden shrink-0 border ${
                             nft.status === 1
-                              ? "bg-accent-cyan/10 border border-accent-cyan/20"
-                              : "bg-bg-secondary border border-border-card"
+                              ? "border-accent-cyan/30"
+                              : nft.status === 2
+                              ? "border-border-card opacity-50"
+                              : "border-border-card"
                           }`}
                         >
-                          <span className="text-sm font-bold">
-                            {nft.status === 1
-                              ? "ON"
-                              : nft.status === 2
-                              ? "X"
-                              : "OFF"}
-                          </span>
+                          <img
+                            src="/images/logo.png"
+                            alt={`Fracks #${String(Number(nft.tokenId)).padStart(3, "0")}`}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
