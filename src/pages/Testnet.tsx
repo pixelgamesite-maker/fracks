@@ -350,7 +350,7 @@ export default function TestnetPage() {
           </h2>
 
           {/* NFT Showcase */}
-          <div className="relative w-full aspect-square max-w-xs mx-auto mb-6 rounded-2xl overflow-hidden border border-border-card">
+          <div className="relative w-full aspect-square rounded-2xl overflow-hidden border border-border-card mb-4">
             {SAMPLE_IMAGES.map((src, i) => (
               <img
                 key={src}
@@ -360,17 +360,6 @@ export default function TestnetPage() {
                 style={{ opacity: i === showcaseIdx ? 1 : 0 }}
               />
             ))}
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-              {SAMPLE_IMAGES.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setShowcaseIdx(i)}
-                  className={`w-2 h-2 rounded-full transition-all ${
-                    i === showcaseIdx ? "bg-white scale-110" : "bg-white/40"
-                  }`}
-                />
-              ))}
-            </div>
           </div>
 
           <div className="card glow-purple">
