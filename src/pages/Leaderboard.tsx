@@ -9,13 +9,13 @@ import {
 import { getProfilesByWallets } from "../lib/supabase";
 
 interface LeaderboardEntry {
-  tokenId: number;
   owner: string;
   username: string | null;
+  nftCount: number;
   points: number;
   pendingPoints: number;
   totalPoints: number;
-  activatedAt: number;
+  earliestActivation: number;
 }
 
 export default function LeaderboardPage() {
@@ -106,7 +106,14 @@ export default function LeaderboardPage() {
       return;
     }
 
-    const results: LeaderboardEntry[] = [];
+    // Aggregate by wallet
+    const walletMap = new Map<string, {
+      owner: string;
+      nftCount: number;
+      points: number;
+      pendingPoints: number;
+      earliestActivation: number;
+    }>();
     const ownerSet = new Set<string>();
 
     for (let i = 0; i < tokenIds.length; i++) {
@@ -131,18 +138,36 @@ export default function LeaderboardPage() {
       if (Number(nftData.status) !== 1) continue;
 
       const claimed = Number(nftData.points);
-      ownerSet.add(owner.toLowerCase());
+      const activatedAt = Number(nftData.activatedAt);
+      const key = owner.toLowerCase();
+      ownerSet.add(key);
 
-      results.push({
-        tokenId: tokenIds[i],
-        owner,
-        username: null,
-        points: claimed,
-        pendingPoints: pending,
-        totalPoints: claimed + pending,
-        activatedAt: Number(nftData.activatedAt),
-      });
+      const existing = walletMap.get(key);
+      if (existing) {
+        existing.nftCount += 1;
+        existing.points += claimed;
+        existing.pendingPoints += pending;
+        existing.earliestActivation = Math.min(existing.earliestActivation, activatedAt);
+      } else {
+        walletMap.set(key, {
+          owner,
+          nftCount: 1,
+          points: claimed,
+          pendingPoints: pending,
+          earliestActivation: activatedAt,
+        });
+      }
     }
+
+    const results: LeaderboardEntry[] = Array.from(walletMap.values()).map((w) => ({
+      owner: w.owner,
+      username: null,
+      nftCount: w.nftCount,
+      points: w.points,
+      pendingPoints: w.pendingPoints,
+      totalPoints: w.points + w.pendingPoints,
+      earliestActivation: w.earliestActivation,
+    }));
 
     // Sort by total points descending
     results.sort((a, b) => b.totalPoints - a.totalPoints);
@@ -195,7 +220,7 @@ export default function LeaderboardPage() {
             Leaderboard
           </h1>
           <p className="text-sm text-text-secondary">
-            Top activated Fracks by Rewards earned
+            Top wallets by Rewards earned
           </p>
         </div>
 
@@ -260,13 +285,13 @@ export default function LeaderboardPage() {
             <div className="px-4 py-2 flex items-center gap-4 text-[10px] text-text-muted uppercase tracking-wider">
               <span className="w-10 text-center">Rank</span>
               <span className="flex-1">Holder</span>
-              <span className="w-20 text-right">NFT</span>
+              <span className="w-16 text-right">NFTs</span>
               <span className="w-24 text-right">Rewards</span>
             </div>
 
             {entries.map((entry, i) => (
               <div
-                key={entry.tokenId}
+                key={entry.owner}
                 className={`card flex items-center gap-4 py-3 ${
                   i < 3 ? "border border-opacity-30" : ""
                 }`}
@@ -294,10 +319,10 @@ export default function LeaderboardPage() {
                   )}
                 </div>
 
-                {/* NFT ID */}
-                <div className="w-20 text-right">
+                {/* NFT Count */}
+                <div className="w-16 text-right">
                   <span className="text-xs text-text-secondary">
-                    #{String(entry.tokenId).padStart(3, "0")}
+                    {entry.nftCount} {entry.nftCount === 1 ? "NFT" : "NFTs"}
                   </span>
                 </div>
 
