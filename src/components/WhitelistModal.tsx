@@ -298,7 +298,7 @@ export default function WhitelistModal({ open, onClose }: Props) {
                   Application Submitted
                 </h3>
                 <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
-                  You're on the list. Head to the Testnet to start earning points for your mainnet allocation.
+                  You're on the list. Head to the Testnet to start earning Rewards for your mainnet allocation.
                 </p>
               </div>
 

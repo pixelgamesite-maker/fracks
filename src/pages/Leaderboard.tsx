@@ -195,7 +195,7 @@ export default function LeaderboardPage() {
             Leaderboard
           </h1>
           <p className="text-sm text-text-secondary">
-            Top activated Fracks by points earned
+            Top activated Fracks by Rewards earned
           </p>
         </div>
 
@@ -224,7 +224,7 @@ export default function LeaderboardPage() {
               {stats ? stats.totalPointsDistributed.toLocaleString() : "--"}
             </p>
             <p className="text-[10px] text-text-muted uppercase tracking-wider mt-0.5">
-              Points Claimed
+              Rewards Claimed
             </p>
           </div>
           <div className="stat-card">
@@ -251,7 +251,7 @@ export default function LeaderboardPage() {
             </h2>
             <p className="text-sm text-text-muted max-w-sm mx-auto">
               Mint an NFT, burn your tokens to activate, and start earning
-              points to appear here.
+              Rewards to appear here.
             </p>
           </div>
         ) : (
@@ -261,7 +261,7 @@ export default function LeaderboardPage() {
               <span className="w-10 text-center">Rank</span>
               <span className="flex-1">Holder</span>
               <span className="w-20 text-right">NFT</span>
-              <span className="w-24 text-right">Points</span>
+              <span className="w-24 text-right">Rewards</span>
             </div>
 
             {entries.map((entry, i) => (
@@ -323,7 +323,7 @@ export default function LeaderboardPage() {
               NOTE
             </span>
             <p className="text-sm text-text-secondary leading-relaxed">
-              This is the Ink Sepolia testnet leaderboard. Points earned here
+              This is the Ink Sepolia testnet leaderboard. Rewards earned here
               will be used for mainnet whitelist allocation. Set your username in
               your Profile to display your name instead of your wallet.
             </p>

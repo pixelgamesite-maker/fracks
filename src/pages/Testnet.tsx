@@ -521,7 +521,7 @@ export default function TestnetPage() {
                           </div>
                           <div className="flex gap-4 text-xs text-text-muted">
                             <span>
-                              Points:{" "}
+                              Rewards:{" "}
                               <span className="text-lavender tabular-nums">
                                 {nft.status === 1
                                   ? livePoints(nft).toLocaleString(undefined, {
@@ -579,7 +579,7 @@ export default function TestnetPage() {
                     <p className="text-sm text-text-secondary">
                       Fracks #
                       {String(Number(selectedNFT.tokenId)).padStart(3, "0")} is
-                      now earning points
+                      now earning Rewards
                     </p>
                   </div>
                 ) : (
@@ -662,7 +662,7 @@ export default function TestnetPage() {
                   </span>
                   <p className="text-xs text-text-secondary leading-relaxed">
                     Burning tokens is permanent and cannot be undone. Once
-                    activated, your NFT will begin earning points immediately.
+                    activated, your NFT will begin earning Rewards immediately.
                   </p>
                 </div>
               </div>
@@ -676,7 +676,7 @@ export default function TestnetPage() {
               INFO
             </span>
             <p className="text-sm text-text-secondary leading-relaxed">
-              This is a testnet deployment. No real funds are required. Points
+              This is a testnet deployment. No real funds are required. Rewards
               earned on testnet will count towards your mainnet whitelist
               allocation.
             </p>

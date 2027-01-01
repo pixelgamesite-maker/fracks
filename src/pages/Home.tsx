@@ -138,7 +138,7 @@ export default function Home() {
             <p>
               Fracks is a collection of NFTs with a built-in token economy. Each mint gives holders
               1,000 $FRACKS tokens and an NFT that starts inactive. Holders choose what to do next:
-              burn the tokens to activate their NFT and begin earning reward points, or trade them freely.
+              burn the tokens to activate their NFT and begin earning Rewards, or trade them freely.
             </p>
             <p>
               The catch: if you sell your tokens before activating, your NFT is automatically
@@ -170,13 +170,13 @@ export default function Home() {
                 {
                   step: "03",
                   title: "Activate",
-                  desc: "Burn 1,000 $FRACKS to permanently activate your NFT. It begins earning reward points immediately.",
+                  desc: "Burn 1,000 $FRACKS to permanently activate your NFT. It begins earning Rewards immediately.",
                   color: "text-accent-cyan",
                 },
                 {
                   step: "04",
                   title: "Earn",
-                  desc: "Activated NFTs accumulate points over time. Points determine your allocation for future drops and rewards.",
+                  desc: "Activated NFTs accumulate Rewards over time. Rewards determine your allocation for future drops.",
                   color: "text-accent-gold",
                 },
               ].map((item) => (
@@ -262,7 +262,7 @@ export default function Home() {
           Join the Waitlist
         </h2>
         <p className="text-text-secondary text-sm mb-8 max-w-md mx-auto">
-          Testnet points will count towards your mainnet whitelist allocation
+          Testnet Rewards will count towards your mainnet whitelist allocation
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link to="/testnet">

@@ -338,7 +338,7 @@ export default function ProfilePage() {
                 {totalPoints.toLocaleString()}
               </p>
               <p className="text-[10px] text-text-muted uppercase tracking-wider">
-                Points
+                Rewards
               </p>
             </div>
             <div className="stat-card">
