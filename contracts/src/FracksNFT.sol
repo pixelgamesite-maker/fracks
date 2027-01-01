@@ -48,6 +48,9 @@ contract FracksNFT is ERC721, ERC721Enumerable, Ownable {
     // NFT ID => data
     mapping(uint256 => NFTData) public nftData;
 
+    // Owner => total mints (never decreases, prevents race condition)
+    mapping(address => uint256) public mintCount;
+
     // Owner => list of their NFT IDs (for quick lookup)
     mapping(address => uint256[]) private _ownedTokensList;
 
@@ -101,7 +104,9 @@ contract FracksNFT is ERC721, ERC721Enumerable, Ownable {
     function mint(uint256 quantity) external {
         if (!mintActive) revert MintNotActive();
         if (_nextTokenId + quantity - 1 > MAX_SUPPLY) revert MaxSupplyReached();
-        if (balanceOf(msg.sender) + quantity > MAX_PER_WALLET) revert MaxPerWalletReached();
+        if (mintCount[msg.sender] + quantity > MAX_PER_WALLET) revert MaxPerWalletReached();
+
+        mintCount[msg.sender] += quantity;
 
         for (uint256 i = 0; i < quantity; i++) {
             uint256 tokenId = _nextTokenId++;
