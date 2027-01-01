@@ -143,6 +143,13 @@ export const FRACKS_FORGE_ABI = [
     outputs: [],
   },
   {
+    name: "batchActivate",
+    type: "function",
+    stateMutability: "nonpayable",
+    inputs: [{ name: "tokenIds", type: "uint256[]" }],
+    outputs: [],
+  },
+  {
     name: "batchClaimPoints",
     type: "function",
     stateMutability: "nonpayable",

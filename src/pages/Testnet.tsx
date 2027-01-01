@@ -284,16 +284,23 @@ export default function TestnetPage() {
       (n) => n.status === 0 && selectedNFTIds.has(Number(n.tokenId))
     );
     if (inactiveSelected.length === 0) return;
-    // Activate one at a time — user confirms each tx
-    const nft = inactiveSelected[0];
-    setActivatingIdx(0);
     resetActivate();
-    writeActivate({
-      address: CONTRACTS.forge as `0x${string}`,
-      abi: FRACKS_FORGE_ABI,
-      functionName: "activate",
-      args: [nft.tokenId],
-    });
+    const tokenIds = inactiveSelected.map((n) => n.tokenId);
+    if (tokenIds.length === 1) {
+      writeActivate({
+        address: CONTRACTS.forge as `0x${string}`,
+        abi: FRACKS_FORGE_ABI,
+        functionName: "activate",
+        args: [tokenIds[0]],
+      });
+    } else {
+      writeActivate({
+        address: CONTRACTS.forge as `0x${string}`,
+        abi: FRACKS_FORGE_ABI,
+        functionName: "batchActivate",
+        args: [tokenIds],
+      });
+    }
   };
 
   const toggleNFTSelection = (tokenId: number) => {

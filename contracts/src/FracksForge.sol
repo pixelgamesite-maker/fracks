@@ -104,6 +104,34 @@ contract FracksForge is Ownable {
         emit Activated(tokenId, msg.sender, ACTIVATION_COST);
     }
 
+    /**
+     * @notice Activate multiple NFTs in a single transaction.
+     */
+    function batchActivate(uint256[] calldata tokenIds) external {
+        IFracksNFT nft = IFracksNFT(nftContract);
+        IERC20 token = IERC20(tokenContract);
+
+        uint256 totalCost = ACTIVATION_COST * tokenIds.length;
+        if (token.balanceOf(msg.sender) < totalCost) revert InsufficientTokenBalance();
+
+        // Burn all tokens at once
+        IFracksTokenBurnable(tokenContract).burnFrom(msg.sender, totalCost);
+
+        for (uint256 i = 0; i < tokenIds.length; i++) {
+            uint256 tokenId = tokenIds[i];
+            if (nft.ownerOf(tokenId) != msg.sender) revert NotNFTOwner();
+            if (uint8(nft.getStatus(tokenId)) != 0) revert NFTNotUnactivated();
+
+            nft.activate(tokenId);
+            lastClaimTime[tokenId] = block.timestamp;
+            totalActivations++;
+
+            emit Activated(tokenId, msg.sender, ACTIVATION_COST);
+        }
+
+        totalTokensBurned += totalCost;
+    }
+
     // =========================================================================
     // Points
     // =========================================================================
